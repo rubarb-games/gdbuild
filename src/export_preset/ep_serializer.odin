@@ -61,8 +61,7 @@ serialize :: proc(preset: ^m.ExportPreset, sb: ^strings.Builder) {
     write_stringf(sb, "encrypt_directory=%v", preset.encrypt_directory)
     write_stringf(sb, "seed=%d", preset.seed)
 
-    // Use an enum instead? How does that work with Lua?
-    // fmt.sbprintfln(&sb, "script_export_mode=%d", preset.script_export_mode)
+    write_stringf(sb, "script_export_mode=%v", preset.script_export_mode)
 
     // Export Preset Options
 

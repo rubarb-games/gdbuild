@@ -32,31 +32,25 @@ lua_set_script_export_mode :: proc "c" (L: ^lua.State) -> i32 {
 
     mode, ok_mode := u.get_string(L, 1)
     if !ok_mode {
-        l.warning(.EXPORT_PRESET, "Cannot get script_export_mode from lua")
+        l.error(.EXPORT_PRESET, "Called script_export_mode without specifying an export mode.")
         return 1
     }
 
-    ExportMode :: enum {
-        Text = 0,
-        BinaryToken = 1,
-        CompressedBinaryToken = 2,
-    }
-
-    export_mode: ExportMode
+    export_mode := SCRIPT_EXPORT_MODE_TEXT
 
     switch mode {
         case "text":
-            export_mode = .Text
+            export_mode = SCRIPT_EXPORT_MODE_TEXT
         case "binary_token":
-            export_mode = .BinaryToken
+            export_mode = SCRIPT_EXPORT_MODE_BINARY_TOKENS
         case "compressed_binary_token":
-            export_mode = .CompressedBinaryToken
+            export_mode = SCRIPT_EXPORT_MODE_COMPRESSED_BINARY_TOKENS
         case:
-            l.error(.EXPORT_PRESET, fmt.tprintf("Invalid script export mode: %s", export_mode))
+            l.error(.EXPORT_PRESET, fmt.tprintf("Invalid script export mode: %s", mode))
             return 1
     }
 
-    ep.script_export_mode = int(export_mode)
+    ep.script_export_mode = export_mode
     return 0
 }
 
