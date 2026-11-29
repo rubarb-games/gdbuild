@@ -79,6 +79,8 @@ function export_preset(args, version, config, platform)
 	print(_name)
 	name(_name)
 	
+	-- FILES
+
 	-- export everything
 	export_all()
 
@@ -111,14 +113,18 @@ function export_preset(args, version, config, platform)
 	-- 	"dev_tools"
 	-- })
 
-	script_export_mode("text") -- binary_token, compressed_binary_token
-	-- binary_format_architecture??
-	-- embed_pck(false)
-	export_console_wrapper("no") -- "debug_only", "debug_and_release"
+	-- RESOURCES
 
+	script_export_mode("text") -- text, binary_token, compressed_binary_token
+	embed_pck(false)
+	architecture("x86_64") -- x86_64, x86_32, arm64
 	-- texture_format_s3tc_bptc(true)
 	-- texture_format_etc2_astc(false)
 	-- shader_baker(true)
+
+	-- DEBUG
+
+	export_console_wrapper("no") -- "debug_only", "debug_and_release"
 
 	-- These ones seem to only apply to windows builds. Maybe also mac?
 	-- application_icon("") -- res:// ?

@@ -43,11 +43,19 @@ serialize :: proc(preset: ^m.ExportPreset, sb: ^strings.Builder) {
     // "res://addons/analytics/analytics_editor.gd": "remove"
     // }
 
+    // ep_files
+
     write_stringf(sb, "export_filter=%q", preset.export_filter)  
     write_stringf(sb, "include_filter=%q", preset.include_filter)
     write_stringf(sb, "exclude_filter=%q", preset.exclude_filter)
     serialize_packed_string_array(sb, "export_files", preset.export_files)
 
+    // ep_resources
+
+    write_stringf(sb, "script_export_mode=%v", preset.script_export_mode)
+    
+    // ...
+    
     serialize_packed_string_array(sb, "patches", preset.patches)
     write_stringf(sb, "patch_delta_encoding=%v", preset.patch_delta_encoding)
     write_stringf(sb, "patch_delta_compression_level_zstd=%d", preset.patch_delta_compression_level_zstd)
@@ -61,25 +69,27 @@ serialize :: proc(preset: ^m.ExportPreset, sb: ^strings.Builder) {
     write_stringf(sb, "encrypt_directory=%v", preset.encrypt_directory)
     write_stringf(sb, "seed=%d", preset.seed)
 
-    write_stringf(sb, "script_export_mode=%v", preset.script_export_mode)
-
     // Export Preset Options
 
     write_string(sb, "")
     write_string(sb, "[preset.0.options]")
 
-    write_stringf(sb, "custom_template/debug=%q", preset.options.custom_template_debug)
-    write_stringf(sb, "custom_template/release=%q", preset.options.custom_template_release)
+    // ep_debug
 
     write_stringf(sb, "debug/export_console_wrapper=%d", preset.options.debug_export_console_wrapper)
 
+    // ep_resources
+
     write_stringf(sb, "binary_format/embed_pck=%v", preset.options.binary_format_embed_pck)
     write_stringf(sb, "binary_format/architecture=%q", preset.options.binary_format_architecture)
-
     write_stringf(sb, "texture_format/s3tc_bptc=%v", preset.options.texture_format_s3tc_bptc)
     write_stringf(sb, "texture_format/etc2_astc=%v", preset.options.texture_format_etc2_astc)
-
     write_stringf(sb, "shader_baker/enabled=%v", preset.options.shader_baker_enabled)
+
+    // ...
+
+    write_stringf(sb, "custom_template/debug=%q", preset.options.custom_template_debug)
+    write_stringf(sb, "custom_template/release=%q", preset.options.custom_template_release)
 
     // fmt.sbprintfln(&sb, "codesign/enable=%v", preset.options.codesign_enable)
     // fmt.sbprintfln(&sb, "codesign/timestamp=%v", preset.options.codesign_timestamp)
