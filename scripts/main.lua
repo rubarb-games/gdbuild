@@ -118,9 +118,8 @@ function export_preset(args, version, config, platform)
 	script_export_mode("text") -- text, binary_token, compressed_binary_token
 	embed_pck(false)
 	architecture("x86_64") -- x86_64, x86_32, arm64
-	-- texture_format_s3tc_bptc(true)
-	-- texture_format_etc2_astc(false)
-	-- shader_baker(true)
+	texture_formats({"s3tc"}) -- s3tc, etc2
+	shader_baker(true)
 
 	-- DEBUG
 

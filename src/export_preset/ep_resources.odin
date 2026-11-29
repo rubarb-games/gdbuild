@@ -22,9 +22,8 @@ resources_api :: proc(L: ^lua.State) {
     lua.register(L, "script_export_mode", lua_set_script_export_mode)
     lua.register(L, "embed_pck", lua_set_embed_pck)
     lua.register(L, "architecture", lua_set_architecture)
-    lua.register(L, "texture_format_s3tc_bptc", lua_set_texture_format_s3tc_bptc)
-    lua.register(L, "texture_format_etc2_astc", lua_set_texture_format_etc2_astc)
-    lua.register(L, "shader_baker_enabled", lua_set_shader_baker_enabled)
+    lua.register(L, "texture_formats", lua_set_texture_formats)
+    lua.register(L, "shader_baker", lua_set_shader_baker)
 }
 
 lua_set_script_export_mode :: proc "c" (L: ^lua.State) -> i32 {
@@ -82,26 +81,43 @@ lua_set_architecture :: proc "c" (L: ^lua.State) -> i32 {
     }
 }
 
-lua_set_texture_format_s3tc_bptc :: proc "c" (L: ^lua.State) -> i32 {
+lua_set_texture_formats :: proc "c" (L: ^lua.State) -> i32 {
     context = runtime.default_context()
-    if b, ok := u.get_bool(L, 1); ok {
-        ep.options.texture_format_s3tc_bptc = b
+
+    formats := make([dynamic]string)
+    did_get_formats := get_array_from_args(L, &formats)
+    
+    if !did_get_formats {
+        l.warning(.EXPORT_PRESET, "Called texture_format without specifying any texture formats. Defaults to 's3tc'.")
+        append(&formats, "s3tc")
     }
+
+    ep.options.texture_format_s3tc_bptc = false
+    ep.options.texture_format_etc2_astc = false
+
+    for format in formats {
+        switch format {
+            case "s3tc":
+                ep.options.texture_format_s3tc_bptc = true
+            case "etc2":
+                ep.options.texture_format_etc2_astc = true
+            case:
+                l.warning(.EXPORT_PRESET, fmt.tprintf("Texture format %s is not valid.", format))
+        }
+    }
+
     return 0
 }
 
-lua_set_texture_format_etc2_astc :: proc "c" (L: ^lua.State) -> i32 {
+lua_set_shader_baker :: proc "c" (L: ^lua.State) -> i32 {
     context = runtime.default_context()
-    if b, ok := u.get_bool(L, 1); ok {
-        ep.options.texture_format_etc2_astc = b
+    
+    enabled, ok := u.get_bool(L, 1)
+    if !ok {
+        l.warning(.EXPORT_PRESET, "Called shader_baker without an option. Defaults to 'false'.")
+        enabled = false
     }
-    return 0
-}
 
-lua_set_shader_baker_enabled :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
-    if b, ok := u.get_bool(L, 1); ok {
-        ep.options.shader_baker_enabled = b
-    }
+    ep.options.shader_baker_enabled = enabled
     return 0
 }
