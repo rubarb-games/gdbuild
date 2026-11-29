@@ -26,8 +26,8 @@ hook :: proc(build_target: ^m.BuildTarget, args: ^m.Args, config: ^m.Config, ver
     ep = build_target.export_preset
     cfg = config
 
-    register_api(L)
     set_defaults(ep, build_target)
+    register_api(L, build_target)
 
     script_path := strings.clone_to_cstring(args.script_path)
     defer delete(script_path)
@@ -95,6 +95,23 @@ set_defaults :: proc(preset: ^m.ExportPreset, build_target: ^m.BuildTarget) {
     preset.options.shader_baker_enabled = false
     preset.options.binary_format_architecture = BINARY_ARCHITECTURE_X86_64
 
+    // Windows
+    if build_target.name == "win" {
+        preset.options.application_modify_resources = true
+        preset.options.application_icon = ""
+        preset.options.application_console_wrapper_icon = ""
+        preset.options.application_icon_interpolation = 4
+        preset.options.application_file_version = ""
+        preset.options.application_product_version = ""
+        preset.options.application_company_name = ""
+        preset.options.application_product_name = ""
+        preset.options.application_file_description = ""
+        preset.options.application_copyright = ""
+        preset.options.application_trademarks = ""
+        preset.options.application_export_angle = 0
+        preset.options.application_export_d3d12 = 0
+        preset.options.application_d3d12_agility_sdk_multiarch = true
+    }
 
     // preset.custom_features = ""
     // Unused, afaik. Will be handled by the godot export cli command
@@ -121,20 +138,6 @@ set_defaults :: proc(preset: ^m.ExportPreset, build_target: ^m.BuildTarget) {
     // preset.options.codesign_digest_algorithm = 1
     // preset.options.codesign_description = ""
     // preset.options.codesign_custom_options = [dynamic]string{}
-    // preset.options.application_modify_resources = true
-    // preset.options.application_icon = ""
-    // preset.options.application_console_wrapper_icon = ""
-    // preset.options.application_icon_interpolation = 4
-    // preset.options.application_file_version = ""
-    // preset.options.application_product_version = ""
-    // preset.options.application_company_name = ""
-    // preset.options.application_product_name = ""
-    // preset.options.application_file_description = ""
-    // preset.options.application_copyright = ""
-    // preset.options.application_trademarks = ""
-    // preset.options.application_export_angle = 0
-    // preset.options.application_export_d3d12 = 0
-    // preset.options.application_d3d12_agility_sdk_multiarch = true
     // preset.options.ssh_remote_deploy_enabled = false
     // preset.options.ssh_remote_deploy_host = "user@host_ip"
     // preset.options.ssh_remote_deploy_port = "22"
@@ -145,29 +148,17 @@ set_defaults :: proc(preset: ^m.ExportPreset, build_target: ^m.BuildTarget) {
 }
 
 @(private = "file")
-register_api :: proc(L: ^lua.State) {
+register_api :: proc(L: ^lua.State, build_target: ^m.BuildTarget) {
     files_api(L)
     debug_api(L)
     resources_api(L)
     
+    if build_target.name == "win" {
+        windows_api(L)
+    }
+
     lua.register(L, "name", lua_set_name)
     
-    // windows
-    lua.register(L, "application_modify_resources", lua_set_application_modify_resources)
-    lua.register(L, "application_icon", lua_set_application_icon)
-    lua.register(L, "application_console_wrapper_icon", lua_set_application_console_wrapper_icon)
-    lua.register(L, "application_icon_interpolation", lua_set_application_icon_interpolation)
-    lua.register(L, "application_file_version", lua_set_application_file_version)
-    lua.register(L, "application_product_version", lua_set_application_product_version)
-    lua.register(L, "application_company_name", lua_set_application_company_name)
-    lua.register(L, "application_product_name", lua_set_application_product_name)
-    lua.register(L, "application_file_description", lua_set_application_file_description)
-    lua.register(L, "application_copyright", lua_set_application_copyright)
-    lua.register(L, "application_trademarks", lua_set_application_trademarks)
-    lua.register(L, "application_export_angle", lua_set_application_export_angle)
-    lua.register(L, "application_export_d3d12", lua_set_application_export_d3d12)
-    lua.register(L, "application_d3d12_agility_sdk_multiarch", lua_set_application_d3d12_agility_sdk_multiarch)
-
     // lua.register(L, "custom_features", lua_set_custom_features)
 
     // lua.register(L, "patches", lua_set_patches)
@@ -440,117 +431,6 @@ lua_set_codesign_description :: proc "c" (L: ^lua.State) -> i32 {
     context = runtime.default_context()
     if s, ok := u.get_string(L, 1); ok {
         ep.options.codesign_description = s
-    }
-    return 0
-}
-
-lua_set_application_modify_resources :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
-    if b, ok := u.get_bool(L, 1); ok {
-        ep.options.application_modify_resources = b
-    }
-    return 0
-}
-
-lua_set_application_icon :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
-    if s, ok := u.get_string(L, 1); ok {
-        ep.options.application_icon = s
-    }
-    return 0
-}
-
-lua_set_application_console_wrapper_icon :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
-    if s, ok := u.get_string(L, 1); ok {
-        ep.options.application_console_wrapper_icon = s
-    }
-    return 0
-}
-
-lua_set_application_icon_interpolation :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
-    if i, ok := u.get_int(L, 1); ok {
-        ep.options.application_icon_interpolation = i
-    }
-    return 0
-}
-
-lua_set_application_file_version :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
-    if s, ok := u.get_string(L, 1); ok {
-        ep.options.application_file_version = s
-    }
-    return 0
-}
-
-lua_set_application_product_version :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
-    if s, ok := u.get_string(L, 1); ok {
-        ep.options.application_product_version = s
-    }
-    return 0
-}
-
-lua_set_application_company_name :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
-    if s, ok := u.get_string(L, 1); ok {
-        ep.options.application_company_name = s
-    }
-    return 0
-}
-
-lua_set_application_product_name :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
-    if s, ok := u.get_string(L, 1); ok {
-        ep.options.application_product_name = s
-    }
-    return 0
-}
-
-lua_set_application_file_description :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
-    if s, ok := u.get_string(L, 1); ok {
-        ep.options.application_file_description = s
-    }
-    return 0
-}
-
-lua_set_application_copyright :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
-    if s, ok := u.get_string(L, 1); ok {
-        ep.options.application_copyright = s
-    }
-    return 0
-}
-
-lua_set_application_trademarks :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
-    if s, ok := u.get_string(L, 1); ok {
-        ep.options.application_trademarks = s
-    }
-    return 0
-}
-
-lua_set_application_export_angle :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
-    if i, ok := u.get_int(L, 1); ok {
-        ep.options.application_export_angle = i
-    }
-    return 0
-}
-lua_set_application_export_d3d12 :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
-    if i, ok := u.get_int(L, 1); ok {
-        ep.options.application_export_d3d12 = i
-    }
-    return 0
-}
-
-lua_set_application_d3d12_agility_sdk_multiarch :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
-    if b, ok := u.get_bool(L, 1); ok {
-        ep.options.application_d3d12_agility_sdk_multiarch = b
     }
     return 0
 }

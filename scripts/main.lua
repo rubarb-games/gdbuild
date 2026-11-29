@@ -125,15 +125,22 @@ function export_preset(args, version, config, platform)
 
 	export_console_wrapper("no") -- "debug_only", "debug_and_release"
 
-	-- These ones seem to only apply to windows builds. Maybe also mac?
-	-- application_icon("") -- res:// ?
-	-- application_file_version(version.full_string)
-	-- app_icon_interpolation
-	-- app_product_version
-	-- app_company_name
-	-- app_product_name
-	-- app_file_description
-	-- app_copyright
-	-- app_export_angle?
-	-- app_export_d3d12? agility_multiarch?
+	-- WINDOWS
+
+	if platform == "win" then
+		win_icon("") -- res://..
+		-- win_console_wrapper_icon("") -- res:// ?
+		-- win_icon_interpolation()
+
+		-- win_file_version(version.full_string)
+		-- win_product_version
+		-- win_company_name
+		-- win_product_name
+		-- win_file_description
+		-- win_copyright
+		
+		-- win_export_angle?
+		-- win_export_d3d12?
+		-- win_agility_multiarch?
+	end
 end

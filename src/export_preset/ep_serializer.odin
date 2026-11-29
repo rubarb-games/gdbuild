@@ -55,7 +55,7 @@ serialize :: proc(preset: ^m.ExportPreset, sb: ^strings.Builder) {
     write_stringf(sb, "script_export_mode=%v", preset.script_export_mode)
     
     // ...
-    
+
     serialize_packed_string_array(sb, "patches", preset.patches)
     write_stringf(sb, "patch_delta_encoding=%v", preset.patch_delta_encoding)
     write_stringf(sb, "patch_delta_compression_level_zstd=%d", preset.patch_delta_compression_level_zstd)
@@ -86,17 +86,7 @@ serialize :: proc(preset: ^m.ExportPreset, sb: ^strings.Builder) {
     write_stringf(sb, "texture_format/etc2_astc=%v", preset.options.texture_format_etc2_astc)
     write_stringf(sb, "shader_baker/enabled=%v", preset.options.shader_baker_enabled)
 
-    // ...
-
-    write_stringf(sb, "custom_template/debug=%q", preset.options.custom_template_debug)
-    write_stringf(sb, "custom_template/release=%q", preset.options.custom_template_release)
-
-    // fmt.sbprintfln(&sb, "codesign/enable=%v", preset.options.codesign_enable)
-    // fmt.sbprintfln(&sb, "codesign/timestamp=%v", preset.options.codesign_timestamp)
-    // fmt.sbprintfln(&sb, "codesign/timestamp_server_url=%q", preset.options.codesign_timestamp_server_url)
-    // fmt.sbprintfln(&sb, "codesign/digest_algorithm=%d", preset.options.codesign_digest_algorithm)
-    // fmt.sbprintfln(&sb, "codesign/description=%q", preset.options.codesign_description)
-    // serialize_packed_string_array(&sb, "codesign/custom_options", preset.options.codesign_custom_options)
+    // ep_windows
 
     write_stringf(sb, "application/modify_resources=%v", preset.options.application_modify_resources)
     write_stringf(sb, "application/icon=%q", preset.options.application_icon)
@@ -113,6 +103,19 @@ serialize :: proc(preset: ^m.ExportPreset, sb: ^strings.Builder) {
     write_stringf(sb, "application/export_d3d12=%d", preset.options.application_export_d3d12)
     write_stringf(sb, "application/d3d12_agility_sdk_multiarch=%v", preset.options.application_d3d12_agility_sdk_multiarch)
 
+    // ...
+
+    write_stringf(sb, "custom_template/debug=%q", preset.options.custom_template_debug)
+    write_stringf(sb, "custom_template/release=%q", preset.options.custom_template_release)
+
+    // fmt.sbprintfln(&sb, "codesign/enable=%v", preset.options.codesign_enable)
+    // fmt.sbprintfln(&sb, "codesign/timestamp=%v", preset.options.codesign_timestamp)
+    // fmt.sbprintfln(&sb, "codesign/timestamp_server_url=%q", preset.options.codesign_timestamp_server_url)
+    // fmt.sbprintfln(&sb, "codesign/digest_algorithm=%d", preset.options.codesign_digest_algorithm)
+    // fmt.sbprintfln(&sb, "codesign/description=%q", preset.options.codesign_description)
+    // serialize_packed_string_array(&sb, "codesign/custom_options", preset.options.codesign_custom_options)
+
+    // could be useful for local steam deck
     // fmt.sbprintfln(&sb, "ssh_remote_deploy/enabled=%v", preset.options.ssh_remote_deploy_enabled)
     // fmt.sbprintfln(&sb, "ssh_remote_deploy/host=%q", preset.options.ssh_remote_deploy_host)
     // fmt.sbprintfln(&sb, "ssh_remote_deploy/port=%q", preset.options.ssh_remote_deploy_port)
