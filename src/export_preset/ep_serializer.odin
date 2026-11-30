@@ -124,7 +124,11 @@ serialize :: proc(preset: ^m.ExportPreset, sb: ^strings.Builder) {
     // fmt.sbprintfln(&sb, "ssh_remote_deploy/run_script=%q", preset.options.ssh_remote_deploy_run_script)
     // fmt.sbprintfln(&sb, "ssh_remote_deploy/cleanup_script=%q", preset.options.ssh_remote_deploy_cleanup_script)
 
-    // loop through addon settings and append line by line
+    // CUSTOM
+
+    for custom in preset.options.custom {
+        write_stringf(sb, custom)
+    }
 }
 
 @(private = "file")

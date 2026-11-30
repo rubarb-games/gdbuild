@@ -127,9 +127,7 @@ ExportPresetOptions :: struct {
     ssh_remote_deploy_run_script:         string,
     ssh_remote_deploy_cleanup_script:     string,
 
-    // some kind of dictionary for holding custom addon settings
-    // sentry/asdf
-    // imgui/debug=false etc
+    custom: [dynamic]string,
 }
 
 ExportPreset :: struct {

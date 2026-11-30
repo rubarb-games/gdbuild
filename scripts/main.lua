@@ -144,4 +144,9 @@ function export_preset(args, version, config, platform)
 		win_export_d3d12(false)
 		win_d3d12_agility_sdk_multiarch(false)
 	end
+
+	-- CUSTOM
+
+	custom("imgui/debug=false")
+	custom("imgui/release=true")
 end

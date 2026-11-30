@@ -155,6 +155,7 @@ register_api :: proc(L: ^lua.State, build_target: ^m.BuildTarget) {
     files_api(L)
     debug_api(L)
     resources_api(L)
+    custom_api(L)
 
     if build_target.name == "win" {
         windows_api(L)
