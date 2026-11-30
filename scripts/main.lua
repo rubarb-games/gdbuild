@@ -1,5 +1,13 @@
 local c = require("scripts/common")
 
+
+local function switch(value, cases)
+	local case = cases[value] or cases.default
+	if case then
+		return case()
+	end
+end
+
 -- One config -> multiple build targets -> multiple deployments
 function build_config(args)
 	-- Version from previous build is not accessible at this point.
@@ -81,8 +89,30 @@ function export_preset(args, version, config, platform)
 	
 	-- FILES
 
-	-- export everything
-	export_all()
+	switch(args.build_type, {
+		["full"] = function()
+			export_all()
+		end,
+		
+		["playtest"] = function()
+			exclude({
+				"dev-tools",
+				"temp"
+			})
+		end,
+
+		["demo"] = function()
+			exclude({
+				"dev-tools",
+				"temp"
+			})
+		end,
+	})
+
+	include_filter({
+		"*.toml",
+		"*.ini"
+	})
 
 	-- exclude certain directories and files
 	-- exclude({
@@ -115,7 +145,7 @@ function export_preset(args, version, config, platform)
 
 	-- RESOURCES
 
-	script_export_mode("text") -- text, binary_token, compressed_binary_token
+	script_export_mode("compressed_binary_token") -- text, binary_token, compressed_binary_token
 	embed_pck(false)
 	architecture("x86_64") -- x86_64, x86_32, arm64
 	texture_formats({"s3tc"}) -- s3tc, etc2
@@ -147,6 +177,11 @@ function export_preset(args, version, config, platform)
 
 	-- CUSTOM
 
-	custom("imgui/debug=false")
-	custom("imgui/release=true")
+	if args.build_mode == "release" then
+		custom("imgui/debug=false")
+		custom("imgui/release=false")
+	else
+		custom("imgui/debug=true")
+		custom("imgui/release=false")
+	end
 end
