@@ -53,7 +53,10 @@ hook :: proc(build_target: ^m.BuildTarget, args: ^m.Args, config: ^m.Config, ver
     set_required(ep)
 
     // Default to writing to project folder
-    preset_path, join_err := filepath.join({cfg.folder_project_abs, "export_presets.cfg"})
+    preset_path, join_err := filepath.join({
+        cfg.folder_project_abs, 
+        fmt.tprintf("export_presets_%s.cfg", build_target.name)
+    })
     if join_err != nil {
         l.error(.CONFIG, fmt.tprintf("Cannot create file path for ./export_presets.cfg. Export presets will not be updated."))
         return
@@ -152,7 +155,7 @@ register_api :: proc(L: ^lua.State, build_target: ^m.BuildTarget) {
     files_api(L)
     debug_api(L)
     resources_api(L)
-    
+
     if build_target.name == "win" {
         windows_api(L)
     }

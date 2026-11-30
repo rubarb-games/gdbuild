@@ -194,12 +194,15 @@ lua_pass_config :: proc(L: ^lua.State, cfg: ^m.Config) {
     push_string(L, "build_mode", cfg.build_mode)
 }
 
+// TODO: move to version.odin, so that it can easily access a to_str function
 lua_pass_version :: proc(L: ^lua.State, v: ^m.Version) {
     lua.newtable(L)
 
     push_int(L, "major", v.major)
     push_int(L, "minor", v.minor)
+    push_int(L, "patch", v.patch)
     push_int(L, "build_num", v.build_num)
+    push_string(L, "full_string", fmt.tprintf("%d.%d.%d-%d", v.major, v.minor, v.patch, v.build_num))
 }
 
 push_string :: proc(L: ^lua.State, field_name: cstring, field_value: string) {

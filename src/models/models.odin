@@ -63,6 +63,7 @@ Config :: struct {
 Version :: struct {
     major: int,
     minor: int,
+    patch: int,
     build_num: int,
 }
 

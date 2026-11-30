@@ -35,7 +35,7 @@ main :: proc() {
     // Default command line arguments
     args := m.Args {
         script_path = "./scripts/main.lua",
-        version = "0.0",
+        version = "0.0.0-0",
         verbose = false,
         live = false
     }
@@ -100,7 +100,7 @@ main :: proc() {
 
     version: m.Version
     // Temporary, accept a full version string from args, break it down to components
-    if args.version != "0.0" { // is not default value
+    if args.version != "0.0.0-0" { // is not default value
         parse_version_string(&version, args.version)
     }
     print_version(&version)

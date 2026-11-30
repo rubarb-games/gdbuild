@@ -86,7 +86,7 @@ serialize :: proc(preset: ^m.ExportPreset, sb: ^strings.Builder) {
     write_stringf(sb, "texture_format/etc2_astc=%v", preset.options.texture_format_etc2_astc)
     write_stringf(sb, "shader_baker/enabled=%v", preset.options.shader_baker_enabled)
 
-    // ep_windows
+    // ep_platform_win
 
     write_stringf(sb, "application/modify_resources=%v", preset.options.application_modify_resources)
     write_stringf(sb, "application/icon=%q", preset.options.application_icon)

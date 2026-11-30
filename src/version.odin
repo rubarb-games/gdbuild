@@ -8,17 +8,13 @@ import l "logger"
 import m "models"
 import u "utils"
 
+// default: 0.0.0-0
+
 parse_version_string :: proc(v: ^m.Version, version_str: string) -> bool {
     version_clean := u.strip_whitespace(version_str)
     defer delete(version_clean)
 
     versions, err_parts := strings.split(version_clean, ".")
-    // defer {
-    //     for v in versions {
-    //         delete(v)
-    //     }
-    //     delete(versions)
-    // }
     
     if err_parts != nil {
         l.info(.CONFIG, fmt.tprintf("Cannot extract build type or mode from version string: %s", version_clean))
@@ -36,7 +32,17 @@ parse_version_string :: proc(v: ^m.Version, version_str: string) -> bool {
     if minor, ok := strconv.parse_int(versions[1]); ok {
         v.minor = minor
     }
-    if build_num, ok := strconv.parse_int(versions[2]); ok {
+
+    patch_buildnum, err_pb := strings.split(versions[2], "-")
+    if err_pb != nil {
+        l.warning(.CONFIG, fmt.tprintf("Could not split patch from buildnum in %q", versions[2]))
+        return false
+    }
+
+    if patch, ok := strconv.parse_int(patch_buildnum[0]); ok {
+        v.patch = patch
+    }
+    if build_num, ok := strconv.parse_int(patch_buildnum[1]); ok {
         v.build_num = build_num
     }
 

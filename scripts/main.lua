@@ -128,19 +128,20 @@ function export_preset(args, version, config, platform)
 	-- WINDOWS
 
 	if platform == "win" then
-		win_icon("") -- res://..
-		-- win_console_wrapper_icon("") -- res:// ?
-		-- win_icon_interpolation()
+		win_icon("res://abc.png")
+		win_console_wrapper_icon("res://abc_console.png")
+		win_icon_interpolation("lanczos")
 
-		-- win_file_version(version.full_string)
-		-- win_product_version
-		-- win_company_name
-		-- win_product_name
-		-- win_file_description
-		-- win_copyright
+		win_file_version(version.full_string)
+		win_product_version(version.full_string)
+		win_company_name("Rubarb AS")
+		win_product_name("Awesome game")
+		win_file_description("This is cool")
+		win_copyright("(c) Someone")
+		win_trademarks("None")
 		
-		-- win_export_angle?
-		-- win_export_d3d12?
-		-- win_agility_multiarch?
+		win_export_angle(true)
+		win_export_d3d12(false)
+		win_d3d12_agility_sdk_multiarch(false)
 	end
 end
