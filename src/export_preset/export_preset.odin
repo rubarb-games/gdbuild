@@ -55,7 +55,8 @@ hook :: proc(build_target: ^m.BuildTarget, args: ^m.Args, config: ^m.Config, ver
     // Default to writing to project folder
     preset_path, join_err := filepath.join({
         cfg.folder_project_abs, 
-        fmt.tprintf("export_presets_%s.cfg", build_target.name)
+        "export_presets.cfg",
+        // fmt.tprintf("export_presets_%s.cfg", build_target.name)
     })
     if join_err != nil {
         l.error(.CONFIG, fmt.tprintf("Cannot create file path for ./export_presets.cfg. Export presets will not be updated."))
@@ -84,7 +85,6 @@ set_defaults :: proc(preset: ^m.ExportPreset, build_target: ^m.BuildTarget) {
     preset.runnable = true
 
     // Files
-    preset.export_files = [dynamic]string{}
     preset.dedicated_server = false
 
     // Debug
