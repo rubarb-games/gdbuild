@@ -53,6 +53,7 @@ print_version :: proc(v: ^m.Version) {
     u.table("| Version",
         {"major", v.major},
         {"minor", v.minor},
+        {"patch", v.patch},
         {"build_num", v.build_num},
     )
 }

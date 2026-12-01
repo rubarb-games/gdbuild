@@ -9,6 +9,12 @@ Build pipeline for Godot projects
 # TODO
 [] Create a build.bat/sh which builds the project, then runs it, and passes args to the pipeline
 
+# Version
+
+When a version is passed via arguments, that version is used as is. It's not pushed to the repo, it's not changed. Useful for when building multiple platforms at once, to lock the version number across different builds.
+
+When a version is NOT pass via args, the script decides the behaviour. Only bump the build num? Sure. In this case, the script can instruct the pipeline to get the version number from a version repo. The update_version callback is called after the version was pulled from the repo. There, the script can do custom handling of versioning.
+
 # Setup Sublime Text
 
 The easiest way is to follow the tutorials by Karl Zylinski: https://zylinski.se/posts/gamedev-for-beginners-using-odin-and-raylib-1/

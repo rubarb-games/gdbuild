@@ -20,7 +20,7 @@ LogCategory :: enum {
     GIT,
     BUILD_TARGET,
     EXPORT_PRESET,
-    PREPROCESS,
+    PROJECT_SETTINGS,
     ASSETS,
     ARCHIVE,
     PLATFORM,
@@ -133,8 +133,8 @@ log_category_to_string :: proc(t: LogCategory) -> string {
         return "BUILD_TARGET"
     case .EXPORT_PRESET:
         return "EXPORT_PRESET"
-    case .PREPROCESS:
-        return "PREPROCESS"
+    case .PROJECT_SETTINGS:
+        return "PROJECT_SETTINGS"
     case .ASSETS:
         return "ASSETS"
     case .ARCHIVE:

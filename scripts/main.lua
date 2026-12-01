@@ -13,6 +13,8 @@ function build_config(args)
 	-- Version from previous build is not accessible at this point.
 	-- For any custom versioning, use the update_version callback
 
+	-- version_schema("{major}.{minor}.{build_num}")
+
 	-- enable option to turn off version repo. Or just not set a repo.
 	-- that will enable a pipeline to simply use the version string passed
 	-- via args.
@@ -65,7 +67,14 @@ function build_config(args)
 
 end
 
+-- also needs args and config(?)
 function update_version(cur_version)
+
+	-- if not args.version then
+	-- 	-- no version provided from arguments. Do something
+	-- 	add_version("build_num", 1)
+	-- end
+
 	-- read current from cur_version
 	-- write via api
 	-- if this function does not exist, pipeline defaults to bumping the buildnum only
@@ -79,7 +88,14 @@ end
 -- Will run once per build
 -- Before calling this function, create an instance of project settings.
 -- That way, the api for this function won't have to pass extra params.
-function project_settings(args, version, config)
+function project_settings(args, version, config, platform)
+	print("Change project settings")
+
+	set_string("application", "config/version", version.full_string)
+	
+	-- section("something", {
+	-- 	{ "path", "value" },
+	-- })
 end
 
 function export_preset(args, version, config, platform)

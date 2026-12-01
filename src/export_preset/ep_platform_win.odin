@@ -42,11 +42,6 @@ lua_set_win_icon :: proc "c" (L: ^lua.State) -> i32 {
         return 1
     }
 
-    if !strings.has_prefix(icon_path, "res://") {
-        l.error(.EXPORT_PRESET, "The icon path passed to win_icon is invalid.")
-        return 1
-    }
-
     ep.options.application_modify_resources = true
     ep.options.application_icon = icon_path
     return 0
@@ -58,11 +53,6 @@ lua_set_win_console_wrapper_icon :: proc "c" (L: ^lua.State) -> i32 {
     icon_path, ok := u.get_string(L, 1)
     if !ok {
         l.error(.EXPORT_PRESET, "Called win_console_wrapper_icon without specifying a path to an icon.")
-        return 1
-    }
-
-    if !strings.has_prefix(icon_path, "res://") {
-        l.error(.EXPORT_PRESET, "The icon path passed to win_console_wrapper_icon is invalid.")
         return 1
     }
 

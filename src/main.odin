@@ -7,7 +7,8 @@ import "core:mem"
 import u "utils"
 import l "logger"
 import m "models"
-import ep "export_preset"
+import "export_preset"
+import "project_settings"
 
 main :: proc() {
     track: mem.Tracking_Allocator
@@ -126,10 +127,11 @@ main :: proc() {
         //   - maybe a similar api as Godot's ProjectSettings would do?
         //   set("window/fullscreen", true)
         //   local val = get_bool("section/value")
-        
+        project_settings.hook(build_target, &args, &cfg, &version)
+
         // Export Preset
         // overwrites the preset
-        ep.hook(build_target, &args, &cfg, &version)
+        export_preset.hook(build_target, &args, &cfg, &version)
         
         // pre_export hook
         // * expose a reimport_assets function to lua

@@ -45,6 +45,11 @@ steam_app_id="3930130"
 platform/input_devices=PackedStringArray("res://scripts/core/input/devices/input_device_gamepad.gd", "res://scripts/core/input/devices/input_device_mk.gd")
 platform/default_input_device=&"MOUSE_KEYBOARD"
 
+[basalt_analytics]
+
+endpoint="https://eqgglaakhfpplcfkstbs.supabase.co/functions/v1/analytics"
+editor_test_endpoint="https://eqgglaakhfpplcfkstbs.supabase.co/functions/v1/analytics"
+
 [debug]
 
 file_logging/enable_file_logging=true
