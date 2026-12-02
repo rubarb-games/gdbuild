@@ -127,13 +127,6 @@ main :: proc() {
         l.info(.CONFIG, "Current build target: %v", build_target.name)
 
         // Project Settings
-        // overwrites project settings
-        //   - load project settings from project folder
-        //   - parse? It's only ini
-        //   - expose functions for overriding and removing settings
-        //   - maybe a similar api as Godot's ProjectSettings would do?
-        //   set("window/fullscreen", true)
-        //   local val = get_bool("section/value")
         project_settings.hook(build_target, &args, &cfg, &version)
 
         // Export Preset

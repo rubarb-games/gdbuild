@@ -88,14 +88,15 @@ end
 -- Will run once per build
 -- Before calling this function, create an instance of project settings.
 -- That way, the api for this function won't have to pass extra params.
-function project_settings(args, version, config, platform)
-	print("Change project settings")
-
-	set_string("application", "config/version", version.full_string)
-	
-	-- section("something", {
-	-- 	{ "path", "value" },
-	-- })
+function project_settings(args, version, config)
+	set_string("application/config/name", "Dummy")
+	set_string_array("basalt/platform/input_devices", {
+		"res://scripts/tull.gd",
+		"res://scripts/ball.gd",
+	})
+	set_string_name("basalt/platform/default_input_device", "GAMEPAD")
+	remove("autoload/AnalyticsBackend")
+	set_int("basalt/build_num", version.build_num)
 end
 
 function export_preset(args, version, config, platform)

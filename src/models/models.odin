@@ -1,5 +1,8 @@
 package models
 
+import "base:runtime"
+import "core:mem/virtual"
+
 Args :: struct {
     script_path: string `args:"name=script_path,pos=0" usage:"Path to the main script. Defaults to scripts/main.lua"`,
     live: bool          `args:"name=live"              usage:"A live run will bump the build number, archive the build and deploy to all target platforms."`,
@@ -154,4 +157,46 @@ ExportPreset :: struct {
     script_export_mode:     int,
 
     options: ^ExportPresetOptions,
+}
+
+// ---------------------------------------------------------------------------
+// Project settings (project.godot)
+// ---------------------------------------------------------------------------
+
+ProjectSettingsEntryKind :: enum {
+    Blank,   // empty or whitespace-only line
+    Comment, // line starting with ';'
+    Section, // [section]
+    Setting, // key=value (value may span multiple lines)
+}
+
+// One entry of project.godot. All strings are slices into ProjectSettings.source
+// until edited; edited/new values must be owned (cloned) strings.
+ProjectSettingsEntry :: struct {
+    kind:    ProjectSettingsEntryKind,
+    section: string, // section the entry belongs to ("" = top level, before any [section])
+    key:     string, // decoded key, e.g. "config/name" (Setting only)
+
+    // Text written back to disk:
+    //   Blank, Comment, Section: prefix holds the whole line, including its newline.
+    //   Setting: prefix + value + suffix, where
+    //     prefix = text up to and including '=' (key as written in the file)
+    //     value  = raw Godot value text, e.g. Vector2(0, 0)
+    //     suffix = trailing whitespace/comment and the newline
+    prefix:  string,
+    value:   string,
+    suffix:  string,
+}
+
+ProjectSettings :: struct {
+    // Everything belonging to the document (source, entries, edited values) is
+    // allocated in this arena and freed together by ps_destroy.
+    arena:     virtual.Arena,
+    allocator: runtime.Allocator,
+
+    path:    string,          // file the settings were read from
+    source:  string,          // original file contents; entries slice into it
+    bom:     bool,            // file started with a UTF-8 BOM
+    newline: string,          // "\n" or "\r\n", used for new entries
+    entries: [dynamic]ProjectSettingsEntry,
 }

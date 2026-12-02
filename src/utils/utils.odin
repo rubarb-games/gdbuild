@@ -88,13 +88,13 @@ get_absolute_path :: proc(allocator := context.allocator, segments: ..string) ->
     return absolute, true
 }
 
+// Reads a boolean argument. ok = false if the argument is missing or is not a
+// boolean (e.g. "true", 1 or nil).
 get_bool :: proc(L: ^lua.State, arg_pos: int) -> (value: bool, ok: bool) {
-    arg_count := lua.gettop(L)
-    if arg_count == 0 {
+    if lua.type(L, i32(arg_pos)) != .BOOLEAN {
         return false, false
     }
-    lua_bool_val := lua.toboolean(L, i32(arg_pos)) 
-    return bool(lua_bool_val), true
+    return bool(lua.toboolean(L, i32(arg_pos))), true
 }
 
 // Reads the string argument at `arg_pos` and returns a copy that you own.
@@ -122,22 +122,22 @@ get_string :: proc(L: ^lua.State, arg_pos: int, allocator := context.allocator) 
     return owned, true
 }
 
+// Reads an integer argument. ok = false if the argument is missing or is not a
+// Lua integer (e.g. 1.5, "7" or nil).
 get_int :: proc(L: ^lua.State, arg_pos: int) -> (value: int, ok: bool) {
-    arg_count := lua.gettop(L)
-    if arg_count == 0 {
+    if lua.type(L, i32(arg_pos)) != .NUMBER || !lua.isinteger(L, i32(arg_pos)) {
         return -1, false
     }
-    val := lua.L_checkinteger(L, i32(arg_pos))
-    return int(val), true
+    return int(lua.tointeger(L, i32(arg_pos))), true
 }
 
+// Reads a number argument. Integers are accepted (2 -> 2.0). ok = false if the
+// argument is missing or is not a number (e.g. "2.5" or nil).
 get_float :: proc(L: ^lua.State, arg_pos: int) -> (value: f64, ok: bool) {
-    arg_count := lua.gettop(L)
-    if arg_count == 0 {
+    if lua.type(L, i32(arg_pos)) != .NUMBER {
         return -1.0, false
     }
-    val := lua.tonumber(L, i32(arg_pos))
-    return f64(val), true
+    return f64(lua.tonumber(L, i32(arg_pos))), true
 }
 
 lua_require_function :: proc(L: ^lua.State, function_name: cstring) -> bool {
