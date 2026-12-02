@@ -2,6 +2,7 @@ package export_preset
 
 import "core:fmt"
 import "core:os"
+import "core:slice"
 import "core:strings"
 import "base:runtime"
 import lua "vendor:lua/5.4"
@@ -17,6 +18,13 @@ SCRIPT_EXPORT_MODE_COMPRESSED_BINARY_TOKENS :: 2
 BINARY_ARCHITECTURE_X86_64 :: "x86_64"
 BINARY_ARCHITECTURE_X86_32 :: "x86_32"
 BINARY_ARCHITECTURE_ARM64  :: "arm64"
+
+@(rodata)
+VALID_ARCHITECTURES := [?]string{
+    BINARY_ARCHITECTURE_X86_64,
+    BINARY_ARCHITECTURE_X86_32,
+    BINARY_ARCHITECTURE_ARM64,
+}
 
 resources_api :: proc(L: ^lua.State) {
     lua.register(L, "script_export_mode", lua_set_script_export_mode)
@@ -65,20 +73,27 @@ lua_set_embed_pck :: proc "c" (L: ^lua.State) -> i32 {
 lua_set_architecture :: proc "c" (L: ^lua.State) -> i32 {
     context = u.lua_callback_context(L)
 
+    valid := strings.join(VALID_ARCHITECTURES[:], ", ", context.temp_allocator)
+
     arch, ok := u.get_string(L, 1)
     if !ok {
         l.warning(.EXPORT_PRESET, "Called architecture without specifying an architecture. Defaults to 'x86_64'.")
         arch = "x86_64"
     }
 
-    switch arch {
-        case "x86_64", "x86_32", "arm64":
-            ep.options.binary_format_architecture = arch
-            return 0
-        case:
-            l.error(.EXPORT_PRESET, "Called architecture with invalid architecture (%s). Valids are: x86_64, x86_32 and arm64.", arch)
-            return 1
+    // Store the constant, not Lua's string: Lua may free its copy after this call.
+    arch_i, arch_found := slice.linear_search(VALID_ARCHITECTURES[:], arch)
+
+    if !arch_found {
+        l.warning(.EXPORT_PRESET, 
+            "Called architecture with invalid architecture '%s'. Valid options are: %s.",
+            arch, valid)
+        lua.L_error(L, "invalid architecture")
+        return 0
     }
+
+    ep.options.binary_format_architecture = VALID_ARCHITECTURES[arch_i]
+    return 0
 }
 
 lua_set_texture_formats :: proc "c" (L: ^lua.State) -> i32 {
