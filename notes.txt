@@ -1,0 +1,54 @@
+7. Colours cost two arena allocations and one temp allocation per log line
+- Where: src/logger/logger.odin:74-80, :108-131 and src/logger/color.odin:71.
+- Issue: tprintf builds the tag text, and each colour helper then wraps a string with aprintf. Together with issues 5 and 6, one log line currently costs 5 arena allocations.
+- Fix: print the colour codes directly. One log line then costs a single arena allocation, the stored message:
+odin
+hour, minute, second := time.clock_from_time(entry.time)
+fmt.printfln("%s[%02d:%02d:%02d] [%v] [%v]%s %s%s%s",
+    tag_color(level), hour, minute, second, level, category, RESET,
+    msg_color(level), entry.message, RESET)
+  Here tag_color and msg_color are your two existing switch procs, returning the constants from color.odin (GREEN, ON_BRIGHT_RED, and so on) instead of calling the helpers.
+
+8. Lua error messages are copied and used as a format string
+- Where: src/config.odin:42 and src/export_preset/export_preset.odin:48.
+- Issue: l.error(.X, strings.clone_from_cstring(err_msg)) copies the message, and then aprintf copies it again. A % in a Lua error message would also be misread as a format directive.
+- Fix: l.error(.CONFIG, "%s", err_msg). No clone is needed, because %s formats a cstring directly.
+
+9. Strings passed to Lua are copied first
+- Where: src/utils/utils.odin:190 (push_string) and src/export_preset/export_preset.odin:43.
+- Issue: clone_to_cstring puts a copy in the arena for every field, about 17 per hook call. Lua copies the string anyway.
+- Fix: lua.pushlstring(L, cstring(raw_data(s)), len(s)), which allocates nothing.
+
+10. get_array_from_args puts its elements in the arena, although the arrays are scratch
+- Where: src/export_preset/export_preset.odin:252.
+- Issue: every caller creates the array with context.temp_allocator, but the strings inside it are cloned into the arena.
+- Fix: clone into the array's own allocator:
+odin
+append(arr, strings.clone_from_cstring(lua.tostring(L, -1), arr.allocator))
+
+11. Directory walks and preset paths land in the arena
+- Where:
+  - src/utils/utils.odin:57: filepath.join for every file found
+  - src/export_preset/export_preset.odin:56: preset_path, once per target
+- Issue: both are scratch values. The walk puts an entire directory listing into the arena, even though the paths array that holds it is temp.
+- Fix:
+  - the walk: filepath.join({abs_path, info.name}, path_buffer.allocator), the same trick as issue 10
+  - preset_path: pass context.temp_allocator
+
+12. The serializer formats into temp memory, then copies into the builder
+- Where: src/export_preset/ep_serializer.odin:12-18, :136 and :141.
+- Issue: every line is created with tprintf and then copied into the builder.
+- Fix: write directly with fmt.sbprintfln(sb, format, ..values) and fmt.sbprintf(sb, "%q", value). Line 130 also uses custom as a format string. Use fmt.sbprintln(sb, custom) there.
+
+13. strings.split results go into the arena
+- Where: src/version.odin:19 and :38.
+- Fix: add context.temp_allocator to both calls.
+
+14. architecture stores a copy of a string you already have as a constant
+- Where: src/export_preset/ep_resources.odin:68-76.
+- Fix: read the argument with context.temp_allocator and store the matching constant, for example case "arm64": ep.options.binary_format_architecture = BINARY_ARCHITECTURE_ARM64.
+
+15. Three new calls per build target
+- Where: src/main.odin:177-183.
+- Issue: the options, the preset and the target are allocated separately and linked through pointers, so three allocations and a pointer that could be nil.
+- Fix: store options: ExportPresetOptions by value in models.odin and use targets: []BuildTarget (make([]BuildTarget, len(platforms))). That removes all three new calls. This is a simplification rather than a defect.
