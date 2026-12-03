@@ -76,7 +76,7 @@ lua_set_architecture :: proc "c" (L: ^lua.State) -> i32 {
             ep.options.binary_format_architecture = arch
             return 0
         case:
-            l.error(.EXPORT_PRESET, fmt.tprintf("Called architecture with invalid architecture (%s). Valids are: x86_64, x86_32 and arm64.", arch))
+            l.error(.EXPORT_PRESET, "Called architecture with invalid architecture (%s). Valids are: x86_64, x86_32 and arm64.", arch)
             return 1
     }
 }
@@ -102,7 +102,7 @@ lua_set_texture_formats :: proc "c" (L: ^lua.State) -> i32 {
             case "etc2":
                 ep.options.texture_format_etc2_astc = true
             case:
-                l.warning(.EXPORT_PRESET, fmt.tprintf("Texture format %s is not valid.", format))
+                l.warning(.EXPORT_PRESET, "Texture format %s is not valid.", format)
         }
     }
 

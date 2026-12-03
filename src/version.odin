@@ -17,12 +17,12 @@ parse_version_string :: proc(v: ^m.Version, version_str: string) -> bool {
     versions, err_parts := strings.split(version_clean, ".")
     
     if err_parts != nil {
-        l.info(.CONFIG, fmt.tprintf("Cannot extract build type or mode from version string: %s", version_clean))
+        l.info(.CONFIG, "Cannot extract build type or mode from version string: %s", version_clean)
         return false
     }
 
     if len(versions) != 3 {
-        l.info(.CONFIG, fmt.tprintf("Version is not formatted correctly [major].[minor].[build_num]: %s", version_clean))
+        l.info(.CONFIG, "Version is not formatted correctly [major].[minor].[build_num]: %s", version_clean)
         return false
     }
 
@@ -35,7 +35,7 @@ parse_version_string :: proc(v: ^m.Version, version_str: string) -> bool {
 
     patch_buildnum, err_pb := strings.split(versions[2], "-")
     if err_pb != nil {
-        l.warning(.CONFIG, fmt.tprintf("Could not split patch from buildnum in %q", versions[2]))
+        l.warning(.CONFIG, "Could not split patch from buildnum in %q", versions[2])
         return false
     }
 

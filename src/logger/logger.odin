@@ -1,9 +1,10 @@
 package logger
 
+import "core:os"
 import "core:fmt"
 import "core:time"
-
-dump_dir : string = ""
+import "core:strings"
+import "core:path/filepath"
 
 LogType :: enum {
     TRACE,   // Very detailed information (every file loaded, every function called)
@@ -28,12 +29,22 @@ LogCategory :: enum {
 }
 
 LogEntry :: struct {
-    timestamp : string,
+    time : time.Time,
     level : LogType,
     category: LogCategory,
     message : string
 }
 
+Dump_Error :: enum {
+    None,
+    Missing_Directory,
+    Missing_File_Name,
+    Directory_Not_Found,
+    Write_Failed,
+}
+
+dump_dir: string
+dump_filename: string
 entries: [dynamic]LogEntry
 log_level := LogType.INFO 
 
@@ -41,31 +52,57 @@ set_log_level :: proc(level: LogType) {
     log_level = level
 }
 
+set_dump_location :: proc(dir: string, file_name: string) {
+    dump_dir      = strings.clone(dir)
+    dump_filename = strings.clone(file_name)
+}
+
 log :: proc(level: LogType, category: LogCategory, message: string) {
     if level < log_level {
         return
     }
-    
+
     entry := LogEntry{
-        timestamp = get_timestamp(),
-        level = level,
+        time     = time.now(),
+        level    = level,
         category = category,
-        message = message,
+        message  = strings.clone(message),
     }
 
     append(&entries, entry)
 
     fmt.printfln("%s %s",
-        colorize_tags(fmt.tprintf("[%s] [%s] [%s]", entry.timestamp, log_type_to_string(entry.level), log_category_to_string(entry.category)), level),
-        colorize_msg(entry.message, level))
+        colorize_tags(fmt.tprintf("[%s] [%v] [%v]", 
+            get_timestamp(entry.time), 
+            entry.level, 
+            entry.category), 
+        level),
+    colorize_msg(entry.message, level))
 }
 
-trace :: proc(category: LogCategory, message: string) { log(LogType.TRACE, category, message) }
-debug :: proc(category: LogCategory, message: string) { log(LogType.DEBUG, category, message) }
-info :: proc(category: LogCategory, message: string) { log(LogType.INFO, category, message) }
-warning :: proc(category: LogCategory, message: string) { log(LogType.WARNING, category, message) }
-error :: proc(category: LogCategory, message: string) { log(LogType.ERROR, category, message) }
-fatal :: proc(category: LogCategory, message: string) { log(LogType.FATAL, category, message) }
+trace :: proc(category: LogCategory, format: string, args: ..any) {
+    log(.TRACE, category, fmt.aprintf(format, ..args))
+}
+
+debug :: proc(category: LogCategory, format: string, args: ..any) {
+    log(.DEBUG, category, fmt.aprintf(format, ..args))
+}
+
+info :: proc(category: LogCategory, format: string, args: ..any) {
+    log(.INFO, category, fmt.aprintf(format, ..args))
+}
+
+warning :: proc(category: LogCategory, format: string, args: ..any) {
+    log(.WARNING, category, fmt.aprintf(format, ..args))
+}
+
+error :: proc(category: LogCategory, format: string, args: ..any) {
+    log(.ERROR, category, fmt.aprintf(format, ..args))
+}
+
+fatal :: proc(category: LogCategory, format: string, args: ..any) {
+    log(.FATAL, category, fmt.aprintf(format, ..args))
+}
 
 @(private = "file")
 colorize_tags :: proc(msg: string, log_type: LogType) -> string {
@@ -93,65 +130,77 @@ colorize_msg :: proc(msg: string, log_type: LogType) -> string {
     }
 }
 
-get_timestamp :: proc() -> string {
-    hour, minute, second := time.clock_from_time(time.now())
-    return fmt.tprintf("%02d:%02d:%02d",
+get_timestamp :: proc(t: time.Time) -> string {
+    hour, minute, second := time.clock_from_time(t)
+    return fmt.aprintf("%02d:%02d:%02d",
         hour,
         minute,
         second,
     )
 }
 
-log_type_to_string :: proc(t: LogType) -> string {
-    switch t {
-    case .TRACE:
-        return "TRACE"
-    case .DEBUG:
-        return "DEBUG"
-    case .INFO:
-        return "INFO"
-    case .WARNING:
-        return "WARNING"
-    case .ERROR:
-        return "ERROR"
-    case .FATAL:
-        return "FATAL"
+// log_type_to_string :: proc(t: LogType) -> string {
+//     switch t {
+//     case .TRACE:
+//         return "TRACE"
+//     case .DEBUG:
+//         return "DEBUG"
+//     case .INFO:
+//         return "INFO"
+//     case .WARNING:
+//         return "WARNING"
+//     case .ERROR:
+//         return "ERROR"
+//     case .FATAL:
+//         return "FATAL"
+//     }
+
+//     return "UNKNOWN"
+// }
+
+// log_category_to_string :: proc(t: LogCategory) -> string {
+//     switch t {
+//     case .ARGS:
+//         return "ARGS"
+//     case .CONFIG:
+//         return "CONFIG"
+//     case .GIT:
+//         return "GIT"
+//     case .BUILD_TARGET:
+//         return "BUILD_TARGET"
+//     case .EXPORT_PRESET:
+//         return "EXPORT_PRESET"
+//     case .PROJECT_SETTINGS:
+//         return "PROJECT_SETTINGS"
+//     case .ASSETS:
+//         return "ASSETS"
+//     case .ARCHIVE:
+//         return "ARCHIVE"
+//     case .PLATFORM:
+//         return "PLATFORM"
+//     case .DISTRIBUTION:
+//         return "DISTRIBUTION"
+//     }
+//     return "UNKNOWN"
+// }
+
+dump_log :: proc() -> Dump_Error {
+    if dump_dir == "" do return .Missing_Directory
+    if dump_filename == "" do return .Missing_File_Name
+    if !os.is_directory(dump_dir) do return .Directory_Not_Found
+
+    path, join_err := filepath.join({dump_dir, dump_filename}, context.temp_allocator)
+    if join_err != nil do return .Write_Failed
+
+    sb := strings.builder_make(context.temp_allocator)
+    for entry in entries {
+        fmt.sbprintfln(&sb, "[%s] [%v] [%v] %s",
+            get_timestamp(entry.time), entry.level, entry.category, entry.message)
     }
 
-    return "UNKNOWN"
-}
-
-log_category_to_string :: proc(t: LogCategory) -> string {
-    switch t {
-    case .ARGS:
-        return "ARGS"
-    case .CONFIG:
-        return "CONFIG"
-    case .GIT:
-        return "GIT"
-    case .BUILD_TARGET:
-        return "BUILD_TARGET"
-    case .EXPORT_PRESET:
-        return "EXPORT_PRESET"
-    case .PROJECT_SETTINGS:
-        return "PROJECT_SETTINGS"
-    case .ASSETS:
-        return "ASSETS"
-    case .ARCHIVE:
-        return "ARCHIVE"
-    case .PLATFORM:
-        return "PLATFORM"
-    case .DISTRIBUTION:
-        return "DISTRIBUTION"
+    if os.write_entire_file_from_string(path, strings.to_string(sb)) != nil {
+        return .Write_Failed
     }
-    return "UNKNOWN"
-}
-
-// Dumps the log entries to a text file either in the current directory or the user's home directory.
-// TODO: accept file path as arg
-// TODO: add option to dump only certain categories to file
-dump_log :: proc() {
-    if dump_dir == "" {
-        dump_dir = "Find a suitable directory to dump the log"
-    }
+    
+    return .None
 }

@@ -3,7 +3,6 @@ package export_preset
 import "core:fmt"
 import "core:os"
 import "core:strings"
-import "core:slice"
 import "core:path/filepath"
 import "base:runtime"
 import lua "vendor:lua/5.4"
@@ -34,7 +33,7 @@ hook :: proc(build_target: ^m.BuildTarget, args: ^m.Args, config: ^m.Config, ver
     lua.L_dofile(L, script_path)
 
     if !u.lua_require_function(L, "export_preset") {
-        l.fatal(.EXPORT_PRESET, fmt.tprintf("No 'export_preset' function found in %s. Cannot export Godot project", args.script_path))
+        l.fatal(.EXPORT_PRESET, "No 'export_preset' function found in %s. Cannot export Godot project", args.script_path)
         os.exit(1)
     }
 
@@ -59,7 +58,7 @@ hook :: proc(build_target: ^m.BuildTarget, args: ^m.Args, config: ^m.Config, ver
         // fmt.tprintf("export_presets_%s.cfg", build_target.name)
     })
     if join_err != nil {
-        l.error(.CONFIG, fmt.tprintf("Cannot create file path for ./export_presets.cfg. Export presets will not be updated."))
+        l.error(.CONFIG, "Cannot create file path for ./export_presets.cfg. Export presets will not be updated.")
         return
     }
 
@@ -201,7 +200,7 @@ register_api :: proc(L: ^lua.State, build_target: ^m.BuildTarget) {
 create_res_path :: proc(base_path: string, target_path: string) -> (res_path: string, ok: bool) {
     rel_path, err := filepath.rel(base_path, target_path)
     if err != .None {
-        l.warning(.EXPORT_PRESET, fmt.tprintf("Could not get relative path for %s > %s", base_path, target_path))
+        l.warning(.EXPORT_PRESET, "Could not get relative path for %s > %s", base_path, target_path)
         return "", false
     }
     return fmt.tprintf("res://%s", rel_path), true
@@ -217,7 +216,7 @@ walk_tree :: proc(dir_abs: string, output: ^[dynamic]string) -> int {
     }
 
     if u.walk_tree(dir_abs, &paths) != nil {
-        l.warning(.EXPORT_PRESET, fmt.tprintf("Could not traverse tree from '%s'", dir_abs))
+        l.warning(.EXPORT_PRESET, "Could not traverse tree from '%s'", dir_abs)
         return 1
     }
 

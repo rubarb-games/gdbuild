@@ -26,7 +26,7 @@ config_hook :: proc(config: ^m.Config, args: ^m.Args) {
     lua.L_dofile(L, script_path)
 
     if !u.lua_require_function(L, "build_config") {
-        l.fatal(.CONFIG, fmt.tprintf("Cannot find a function called 'build_config' in %s. Abort", args.script_path))
+        l.fatal(.CONFIG, "Cannot find a function called 'build_config' in %s. Abort", args.script_path)
         os.exit(1)
     }
 
@@ -82,7 +82,7 @@ lua_set_folder_project :: proc "c" (L: ^lua.State) -> i32 {
         cfg.folder_project = s
         folder_project_abs, abs_ok := u.get_absolute_path(cfg.folder_project)
         if !abs_ok {
-            l.fatal(.CONFIG, fmt.tprintf("Cannot create absolute path for folder_project: %s", cfg.folder_project))
+            l.fatal(.CONFIG, "Cannot create absolute path for folder_project: %s", cfg.folder_project)
         }
         cfg.folder_project_abs = folder_project_abs
     }

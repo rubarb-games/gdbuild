@@ -146,7 +146,7 @@ serialize_packed_string_array :: proc(sb: ^strings.Builder, key: string, values:
 write_file :: proc(ep: ^m.ExportPreset, path: string) {
     file, err_file := os.open(path, os.O_CREATE | os.O_WRONLY | os.O_TRUNC)
     if err_file != nil {
-        l.fatal(.EXPORT_PRESET, fmt.tprintf("Cannot create export preset at %s", path))
+        l.fatal(.EXPORT_PRESET, "Cannot create export preset at %s", path)
         return
     }
     defer os.close(file)
@@ -161,9 +161,9 @@ write_file :: proc(ep: ^m.ExportPreset, path: string) {
 
     _, err_bytes := os.write_string(file, file_content)
     if err_bytes != nil {
-        l.warning(.EXPORT_PRESET, fmt.tprintf("Could not create export preset at: %s", path))
+        l.warning(.EXPORT_PRESET, "Could not create export preset at: %s", path)
         return
     }
 
-    l.info(.EXPORT_PRESET, fmt.tprintf("Created export preset at '%s'", path))
+    l.info(.EXPORT_PRESET, "Created export preset at '%s'", path)
 }

@@ -79,7 +79,7 @@ lua_set_win_icon_interpolation :: proc "c" (L: ^lua.State) -> i32 {
         case "trilinear": interpolation = INTERPOLATE_TRILINEAR
         case "lanczos":   interpolation = INTERPOLATE_LANCZOS
         case:
-            l.warning(.EXPORT_PRESET, fmt.tprintf("%q is an invalid option for win_icon_interpolation. Valid options are: nearest, bilinear, cubic, trilinear, lanczos. Defaults to lanczos.", interp_str))
+            l.warning(.EXPORT_PRESET, "%q is an invalid option for win_icon_interpolation. Valid options are: nearest, bilinear, cubic, trilinear, lanczos. Defaults to lanczos.", interp_str)
             interpolation = INTERPOLATE_LANCZOS
     }
 

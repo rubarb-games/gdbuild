@@ -103,13 +103,13 @@ walk_tree :: proc(abs_path: string, path_buffer: ^[dynamic]string) -> os.Error {
 get_absolute_path :: proc(segments: ..string) -> (value: string, ok: bool) {
     joined, join_err := os.join_path(segments[:], context.allocator)
     if join_err != nil {
-        l.warning(.CONFIG, fmt.tprintf("Failed to join path for %v. Abort.", segments[:]))
+        l.warning(.CONFIG, "Failed to join path for %v. Abort.", segments[:])
         return "", false
     }
 
     absolute, abs_err := os.get_absolute_path(joined, context.allocator)
     if abs_err != nil {
-        l.error(.CONFIG, fmt.tprintf("Failed to get absolute path for %v. err: %v", segments[:], abs_err))
+        l.error(.CONFIG, "Failed to get absolute path for %v. err: %v", segments[:], abs_err)
         return "", false
     }
 

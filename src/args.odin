@@ -1,10 +1,7 @@
 package main
 
 import "core:os"
-import "core:fmt"
 import "core:flags"
-import "core:strings"
-import lua "vendor:lua/5.4"
 
 import m "models"
 import l "logger"
@@ -13,7 +10,7 @@ import u "utils"
 parse_args :: proc(args: ^m.Args) {
     err := flags.parse(args, os.args[1:])
     if err != nil {
-        l.fatal(.CONFIG, fmt.tprintf("Error parsing arguments: %v\n", err))
+        l.fatal(.CONFIG, "Error parsing arguments: %v", err)
         stderr_stream := os.to_stream(os.stderr)
         flags.write_usage(stderr_stream, m.Args, os.args[0])
         os.exit(1)
@@ -23,7 +20,7 @@ parse_args :: proc(args: ^m.Args) {
 validate_args :: proc(args: ^m.Args) -> bool {
     valid := true
     if script_path_abs, ok := u.get_absolute_path(args.script_path); !ok {
-        l.fatal(.ARGS, fmt.tprintf("Cannot find main lua script at %s", args.script_path))
+        l.fatal(.ARGS, "Cannot find main lua script at %s", args.script_path)
         valid = false
     }
     return valid

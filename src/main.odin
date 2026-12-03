@@ -56,6 +56,8 @@ main :: proc() {
         l.set_log_level(.TRACE)
     }
 
+    // l.set_dump_location(args.log_dir, args.log_file)
+
     create_build_targets(args.platforms, &build)
 
     // Prepare Config
@@ -112,7 +114,7 @@ main :: proc() {
 
     for build_target in build.targets {
         
-        l.info(.CONFIG, fmt.tprintf("Current build target: %v", build_target.name))
+        l.info(.CONFIG, "Current build target: %v", build_target.name)
 
         // Project Settings
         // overwrites project settings
@@ -150,6 +152,10 @@ main :: proc() {
 
         // for each distribution target:
             // distribute
+
+    if err := l.dump_log(); err != .None {
+        fmt.eprintfln("Could not write log file: %v", err)
+    }
 }
 
 create_build_targets :: proc(platforms_args: string, build:^m.Build) {

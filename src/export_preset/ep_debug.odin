@@ -1,8 +1,6 @@
 package export_preset
 
 import "core:fmt"
-import "core:os"
-import "core:strings"
 import "base:runtime"
 import lua "vendor:lua/5.4"
 
@@ -29,7 +27,7 @@ lua_set_export_console_wrapper :: proc "c" (L: ^lua.State) -> i32 {
             case "debug_and_release":
                 ep.options.debug_export_console_wrapper = CONSOLE_WRAPPER_DEBUG_AND_RELEASE
             case:
-                l.error(.EXPORT_PRESET, fmt.tprintf("Invalid option for export_console_wrapper: %s", s))
+                l.error(.EXPORT_PRESET, "Invalid option for export_console_wrapper: %s", s)
                 return 1
         }
     }

@@ -41,7 +41,7 @@ lua_export_all :: proc "c" (L: ^lua.State) -> i32 {
 
     can_set := ep.export_filter == ""
     if !can_set {
-        l.warning(.EXPORT_PRESET, fmt.tprintf("Cannot set 'export_filter' to '%s'. It is currently '%s'.", FILTER_ALL_RESOURCES, ep.export_filter))
+        l.warning(.EXPORT_PRESET, "Cannot set 'export_filter' to '%s'. It is currently '%s'.", FILTER_ALL_RESOURCES, ep.export_filter)
         return 1
     }
 
@@ -59,7 +59,7 @@ lua_exclude_files_and_dirs :: proc "c" (L: ^lua.State) -> i32 {
     // correct filter is set.
     can_set := ep.export_filter == "" || ep.export_filter == FILTER_EXCLUDE
     if !can_set {
-        l.warning(.EXPORT_PRESET, fmt.tprintf("Cannot set 'export_filter' to '%s'. It is currently '%s'.", FILTER_EXCLUDE, ep.export_filter))
+        l.warning(.EXPORT_PRESET, "Cannot set 'export_filter' to '%s'. It is currently '%s'.", FILTER_EXCLUDE, ep.export_filter)
         return 1
     }
 
@@ -90,7 +90,7 @@ lua_exclude_files_and_dirs :: proc "c" (L: ^lua.State) -> i32 {
         // if dir is a dir, walk the tree
         result := walk_tree(dir_abs, &ep.export_files)
         if result != 0 {
-            l.warning(.EXPORT_PRESET, fmt.tprintf("Could not get all files and folders from '%s'", dir))
+            l.warning(.EXPORT_PRESET, "Could not get all files and folders from '%s'", dir)
         }
 
         // Append the directory itself
@@ -117,7 +117,7 @@ lua_export_scenes :: proc "c" (L: ^lua.State) -> i32 {
     if !can_set {
         // TODO: Provide a more helpful warning. This happens because one of the
         // other exclude/include functions have already been run
-        l.warning(.EXPORT_PRESET, fmt.tprintf("Cannot set 'export_filter' to '%s'. It is currently '%s'.", FILTER_SCENES, ep.export_filter))
+        l.warning(.EXPORT_PRESET, "Cannot set 'export_filter' to '%s'. It is currently '%s'.", FILTER_SCENES, ep.export_filter)
         return 1
     }
 
@@ -143,7 +143,7 @@ lua_export_scenes :: proc "c" (L: ^lua.State) -> i32 {
         }
 
         if !valid_file {
-            l.warning(.EXPORT_PRESET, fmt.tprintf("Did not recognize '%s' as a valid file", scene))
+            l.warning(.EXPORT_PRESET, "Did not recognize '%s' as a valid file", scene)
             continue
         }
 
@@ -178,7 +178,7 @@ lua_export_resources :: proc "c" (L: ^lua.State) -> i32 {
     if !can_set {
         // TODO: Provide a more helpful warning. This happens because one of the
         // other exclude/include functions have already been run
-        l.warning(.EXPORT_PRESET, fmt.tprintf("Cannot set 'export_filter' to '%s'. It is currently '%s'.", FILTER_RESOURCES, ep.export_filter))
+        l.warning(.EXPORT_PRESET, "Cannot set 'export_filter' to '%s'. It is currently '%s'.", FILTER_RESOURCES, ep.export_filter)
         return 1
     }
 
@@ -233,7 +233,7 @@ lua_set_include_filter :: proc "c" (L: ^lua.State) -> i32 {
 
     filter_str, join_err := strings.join(filters[:], ",")
     if join_err != nil {
-        l.warning(.EXPORT_PRESET, fmt.tprint("Could not join filters into a string"))
+        l.warning(.EXPORT_PRESET, "Could not join filters into a string")
         return 1
     }
 
@@ -260,7 +260,7 @@ lua_set_exclude_filter :: proc "c" (L: ^lua.State) -> i32 {
 
     filter_str, join_err := strings.join(filters[:], ",")
     if join_err != nil {
-        l.warning(.EXPORT_PRESET, fmt.tprint("Could not join filters into a string"))
+        l.warning(.EXPORT_PRESET, "Could not join filters into a string")
         return 1
     }
 
