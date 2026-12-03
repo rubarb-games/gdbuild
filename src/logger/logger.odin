@@ -71,9 +71,10 @@ log :: proc(level: LogType, category: LogCategory, message: string) {
 
     append(&entries, entry)
 
+    hour, minute, second := time.clock_from_time(entry.time)
     fmt.printfln("%s %s",
-        colorize_tags(fmt.tprintf("[%s] [%v] [%v]", 
-            get_timestamp(entry.time), 
+        colorize_tags(fmt.tprintf("[%02d:%02d:%02d] [%v] [%v]", 
+            hour, minute, second,
             entry.level, 
             entry.category), 
         level),
@@ -81,27 +82,27 @@ log :: proc(level: LogType, category: LogCategory, message: string) {
 }
 
 trace :: proc(category: LogCategory, format: string, args: ..any) {
-    log(.TRACE, category, fmt.aprintf(format, ..args))
+    log(.TRACE, category, fmt.tprintf(format, ..args))
 }
 
 debug :: proc(category: LogCategory, format: string, args: ..any) {
-    log(.DEBUG, category, fmt.aprintf(format, ..args))
+    log(.DEBUG, category, fmt.tprintf(format, ..args))
 }
 
 info :: proc(category: LogCategory, format: string, args: ..any) {
-    log(.INFO, category, fmt.aprintf(format, ..args))
+    log(.INFO, category, fmt.tprintf(format, ..args))
 }
 
 warning :: proc(category: LogCategory, format: string, args: ..any) {
-    log(.WARNING, category, fmt.aprintf(format, ..args))
+    log(.WARNING, category, fmt.tprintf(format, ..args))
 }
 
 error :: proc(category: LogCategory, format: string, args: ..any) {
-    log(.ERROR, category, fmt.aprintf(format, ..args))
+    log(.ERROR, category, fmt.tprintf(format, ..args))
 }
 
 fatal :: proc(category: LogCategory, format: string, args: ..any) {
-    log(.FATAL, category, fmt.aprintf(format, ..args))
+    log(.FATAL, category, fmt.tprintf(format, ..args))
 }
 
 @(private = "file")
@@ -130,60 +131,6 @@ colorize_msg :: proc(msg: string, log_type: LogType) -> string {
     }
 }
 
-get_timestamp :: proc(t: time.Time) -> string {
-    hour, minute, second := time.clock_from_time(t)
-    return fmt.aprintf("%02d:%02d:%02d",
-        hour,
-        minute,
-        second,
-    )
-}
-
-// log_type_to_string :: proc(t: LogType) -> string {
-//     switch t {
-//     case .TRACE:
-//         return "TRACE"
-//     case .DEBUG:
-//         return "DEBUG"
-//     case .INFO:
-//         return "INFO"
-//     case .WARNING:
-//         return "WARNING"
-//     case .ERROR:
-//         return "ERROR"
-//     case .FATAL:
-//         return "FATAL"
-//     }
-
-//     return "UNKNOWN"
-// }
-
-// log_category_to_string :: proc(t: LogCategory) -> string {
-//     switch t {
-//     case .ARGS:
-//         return "ARGS"
-//     case .CONFIG:
-//         return "CONFIG"
-//     case .GIT:
-//         return "GIT"
-//     case .BUILD_TARGET:
-//         return "BUILD_TARGET"
-//     case .EXPORT_PRESET:
-//         return "EXPORT_PRESET"
-//     case .PROJECT_SETTINGS:
-//         return "PROJECT_SETTINGS"
-//     case .ASSETS:
-//         return "ASSETS"
-//     case .ARCHIVE:
-//         return "ARCHIVE"
-//     case .PLATFORM:
-//         return "PLATFORM"
-//     case .DISTRIBUTION:
-//         return "DISTRIBUTION"
-//     }
-//     return "UNKNOWN"
-// }
-
 dump_log :: proc() -> Dump_Error {
     if dump_dir == "" do return .Missing_Directory
     if dump_filename == "" do return .Missing_File_Name
@@ -194,8 +141,10 @@ dump_log :: proc() -> Dump_Error {
 
     sb := strings.builder_make(context.temp_allocator)
     for entry in entries {
-        fmt.sbprintfln(&sb, "[%s] [%v] [%v] %s",
-            get_timestamp(entry.time), entry.level, entry.category, entry.message)
+        hour, minute, second := time.clock_from_time(entry.time)
+        fmt.sbprintfln(&sb, "[%02d:%02d:%02d] [%v] [%v] %s",
+            hour, minute, second,
+            entry.level, entry.category, entry.message)
     }
 
     if os.write_entire_file_from_string(path, strings.to_string(sb)) != nil {
