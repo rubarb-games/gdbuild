@@ -12,61 +12,34 @@ import m "../models"
 
 main :: proc() {}
 
+MAX_TABLE_COLUMNS :: 8
+
 table :: proc(title: string, lines: ..[]any) {
-    cols : [dynamic]int
-    defer delete(cols)
+    widths: [MAX_TABLE_COLUMNS]int
+    measure_buf: [256]byte
 
-    // set each col to 0
     for line in lines {
+        assert(len(line) <= MAX_TABLE_COLUMNS, "table: too many columns")
         for cell, i in line {
-            append(&cols, 0)
-        }
-    }
-
-    // find the widest cells
-    for line in lines {
-        for cell, i in line {
-            cell_str := fmt.aprintf("%v", cell)
-            if len(cell_str) > cols[i] {
-                cols[i] = len(cell_str)
-            }
+            widths[i] = max(widths[i], len(fmt.bprint(measure_buf[:], cell)))
         }
     }
 
     fmt.println(title)
-    
     for line in lines {
-        cells : [dynamic]string
         for cell, i in line {
-            cell_str := fmt.aprintf("%v", cell)
-            if i == 0 {
-                s := strings.left_justify(cell_str, cols[i], " ")
-                s_right := strings.right_justify(s, len(s) + 2, " ")
-                defer delete(s)
-                append(&cells, s_right)
-            } else {
-                s_left := strings.left_justify(cell_str, cols[i], " ")
-                append(&cells, s_left)
-            }
+            fmt.printf("  %-*v", widths[i], cell)
         }
-
-        res, err := strings.join(cells[:], "  ")
-        if err != nil {
-            fmt.eprintln("Cannot join strings")
-        }
-        defer delete(res)
-        fmt.println(res)
+        fmt.println()
     }
-    
-    fmt.println("")
+    fmt.println()
 }
 
 strip_whitespace :: proc(s: string) -> string {
     // Remove all types of whitespace from the entire string
-    parts := strings.fields(s)
-    defer delete(parts)
+    parts := strings.fields(s, context.temp_allocator)
     // Stitch them together to form a clean string
-    return strings.concatenate(parts)
+    return strings.concatenate(parts, context.temp_allocator)
 }
 
 walk_tree :: proc(abs_path: string, path_buffer: ^[dynamic]string) -> os.Error {
@@ -76,9 +49,8 @@ walk_tree :: proc(abs_path: string, path_buffer: ^[dynamic]string) -> os.Error {
     defer os.close(dir_handle)
 
     // Read all files and folders inside this directory
-    file_infos, read_err := os.read_dir(dir_handle, -1, context.allocator)
+    file_infos, read_err := os.read_dir(dir_handle, -1, context.temp_allocator)
     if read_err != os.ERROR_NONE do return read_err
-    defer delete(file_infos) // Clean up the slice allocated by read_dir
 
     for info in file_infos {
         // Use filepath.join to correctly stitch the parent path and the file name
@@ -100,14 +72,14 @@ walk_tree :: proc(abs_path: string, path_buffer: ^[dynamic]string) -> os.Error {
     return os.ERROR_NONE
 }
 
-get_absolute_path :: proc(segments: ..string) -> (value: string, ok: bool) {
-    joined, join_err := os.join_path(segments[:], context.allocator)
+get_absolute_path :: proc(allocator := context.allocator, segments: ..string) -> (value: string, ok: bool) {
+    joined, join_err := os.join_path(segments[:], context.temp_allocator)
     if join_err != nil {
         l.warning(.CONFIG, "Failed to join path for %v. Abort.", segments[:])
         return "", false
     }
 
-    absolute, abs_err := os.get_absolute_path(joined, context.allocator)
+    absolute, abs_err := os.get_absolute_path(joined, allocator)
     if abs_err != nil {
         l.error(.CONFIG, "Failed to get absolute path for %v. err: %v", segments[:], abs_err)
         return "", false

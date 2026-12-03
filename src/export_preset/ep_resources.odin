@@ -84,7 +84,7 @@ lua_set_architecture :: proc "c" (L: ^lua.State) -> i32 {
 lua_set_texture_formats :: proc "c" (L: ^lua.State) -> i32 {
     context = u.lua_callback_context(L)
 
-    formats := make([dynamic]string)
+    formats := make([dynamic]string, context.temp_allocator)
     
     if err := get_array_from_args(L, &formats); err != "" {
         l.warning(.EXPORT_PRESET, "Called texture_format without specifying any texture formats. Defaults to 's3tc'. ", err)

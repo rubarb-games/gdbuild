@@ -152,8 +152,7 @@ write_file :: proc(ep: ^m.ExportPreset, path: string) {
     defer os.close(file)
 
     sb: strings.Builder
-    strings.builder_init(&sb)
-    defer strings.builder_destroy(&sb)
+    strings.builder_init(&sb, context.temp_allocator)
 
     serialize(ep, &sb)
     

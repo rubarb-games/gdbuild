@@ -24,8 +24,7 @@ config_hook :: proc(config: ^m.Config, args: ^m.Args) -> bool {
 
     cfg = config
 
-    script_path := strings.clone_to_cstring(args.script_path)
-    defer delete(script_path)
+    script_path := strings.clone_to_cstring(args.script_path, context.temp_allocator)
     lua.L_dofile(L, script_path)
 
     if !u.lua_require_function(L, "build_config") {
@@ -86,7 +85,7 @@ lua_set_folder_project :: proc "c" (L: ^lua.State) -> i32 {
     context = u.lua_callback_context(L)
     if s, ok := u.get_string(L, 1); ok {
         cfg.folder_project = s
-        folder_project_abs, abs_ok := u.get_absolute_path(cfg.folder_project)
+        folder_project_abs, abs_ok := u.get_absolute_path(context.allocator, cfg.folder_project)
         if !abs_ok {
             l.fatal(.CONFIG, "Cannot create absolute path for folder_project: %s", cfg.folder_project)
         }

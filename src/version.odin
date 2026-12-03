@@ -8,12 +8,12 @@ import l "logger"
 import m "models"
 import u "utils"
 
+// TODO: rewrite
+
 // default: 0.0.0-0
 
 parse_version_string :: proc(v: ^m.Version, version_str: string) -> bool {
     version_clean := u.strip_whitespace(version_str)
-    defer delete(version_clean)
-
     versions, err_parts := strings.split(version_clean, ".")
     
     if err_parts != nil {

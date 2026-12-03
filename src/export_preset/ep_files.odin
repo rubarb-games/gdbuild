@@ -63,16 +63,14 @@ lua_exclude_files_and_dirs :: proc "c" (L: ^lua.State) -> i32 {
         return 1
     }
 
-    dirs := make([dynamic]string)
+    dirs := make([dynamic]string, context.temp_allocator)
     get_arr_err := get_array_from_args(L, &dirs)
     if get_arr_err != "" {
         return u.raise_lua_error(L, get_arr_err)
     }
 
     for dir in dirs {
-        dir_abs, abs_ok := u.get_absolute_path(cfg.folder_project_abs, dir)
-        defer delete(dir_abs)
-        
+        dir_abs, abs_ok := u.get_absolute_path(context.temp_allocator, cfg.folder_project_abs, dir)
         if !abs_ok {
             continue
         }
@@ -121,17 +119,9 @@ lua_export_scenes :: proc "c" (L: ^lua.State) -> i32 {
         return 0
     }
 
-    scenes := make([dynamic]string)
-    defer {
-        for s in scenes {
-            delete(s)
-        }
-        delete(scenes)
-    }
-
-    get_arr_err := get_array_from_args(L, &scenes)
-    if get_arr_err != "" {
-        return u.raise_lua_error(L, get_arr_err)
+    scenes := make([dynamic]string, context.temp_allocator)
+    if err := get_array_from_args(L, &scenes); err != "" {
+        return u.raise_lua_error(L, err)
     }
 
     for scene in scenes {
@@ -147,9 +137,7 @@ lua_export_scenes :: proc "c" (L: ^lua.State) -> i32 {
             continue
         }
 
-        scene_abs, abs_ok := u.get_absolute_path(cfg.folder_project_abs, scene)
-        defer delete(scene_abs)
-        
+        scene_abs, abs_ok := u.get_absolute_path(context.temp_allocator, cfg.folder_project_abs, scene)
         if !abs_ok {
             continue
         }
@@ -182,23 +170,13 @@ lua_export_resources :: proc "c" (L: ^lua.State) -> i32 {
         return 1
     }
 
-    paths := make([dynamic]string)
-    defer {
-        for s in paths {
-            delete(s)
-        }
-        delete(paths)
-    }
-
-    get_arr_err := get_array_from_args(L, &paths)
-    if get_arr_err != "" {
-        return u.raise_lua_error(L, get_arr_err)
+    paths := make([dynamic]string, context.temp_allocator)
+    if err := get_array_from_args(L, &paths); err != "" {
+        return u.raise_lua_error(L, err)
     }
 
     for file_path in paths {
-        file_path_abs, abs_ok := u.get_absolute_path(cfg.folder_project_abs, file_path)
-        defer delete(file_path_abs)
-        
+        file_path_abs, abs_ok := u.get_absolute_path(context.temp_allocator, cfg.folder_project_abs, file_path)
         if !abs_ok {
             continue
         }
@@ -218,17 +196,9 @@ lua_set_include_filter :: proc "c" (L: ^lua.State) -> i32 {
     context = u.lua_callback_context(L)
     
     // Note: same as in exclude_filter. If this gets used elsewhere, make it a util function
-    filters := make([dynamic]string)
-    defer {
-        for s in filters {
-            delete(s)
-        }
-        delete(filters)
-    }
-
-    get_arr_err := get_array_from_args(L, &filters)
-    if get_arr_err != "" {
-        return u.raise_lua_error(L, get_arr_err)
+    filters := make([dynamic]string, context.temp_allocator)
+    if err := get_array_from_args(L, &filters); err != "" {
+        return u.raise_lua_error(L, err)
     }
 
     filter_str, join_err := strings.join(filters[:], ",")
@@ -245,17 +215,9 @@ lua_set_include_filter :: proc "c" (L: ^lua.State) -> i32 {
 lua_set_exclude_filter :: proc "c" (L: ^lua.State) -> i32 {
     context = u.lua_callback_context(L)
 
-    filters := make([dynamic]string)
-    defer {
-        for s in filters {
-            delete(s)
-        }
-        delete(filters)
-    }
-
-    get_arr_err := get_array_from_args(L, &filters)
-    if get_arr_err != "" {
-        return u.raise_lua_error(L, get_arr_err)
+    filters := make([dynamic]string, context.temp_allocator)
+    if err := get_array_from_args(L, &filters); err != "" {
+        return u.raise_lua_error(L, err)
     }
 
     filter_str, join_err := strings.join(filters[:], ",")

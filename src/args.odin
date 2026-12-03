@@ -20,7 +20,7 @@ parse_args :: proc(args: ^m.Args) -> bool {
 
 validate_args :: proc(args: ^m.Args) -> bool {
     valid := true
-    if script_path_abs, ok := u.get_absolute_path(args.script_path); !ok {
+    if script_path_abs, ok := u.get_absolute_path(context.temp_allocator, args.script_path); !ok {
         l.fatal(.ARGS, "Cannot find main lua script at %s", args.script_path)
         valid = false
     }

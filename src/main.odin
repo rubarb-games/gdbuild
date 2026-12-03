@@ -120,6 +120,9 @@ main :: proc() {
     // * would make it safer to make changes per target
 
     for build_target in build.targets {
+        // Runs at the end of the loop, regardless of how the loop
+        // ends
+        defer free_all(context.temp_allocator)
         
         l.info(.CONFIG, "Current build target: %v", build_target.name)
 
@@ -149,7 +152,6 @@ main :: proc() {
         // * get access to build dir and artifacts
         // * can add files to artifacts (like readme, whatever)
 
-        // free_all(context.temp_allocator)
     }
 
     // update version repo
@@ -170,11 +172,7 @@ main :: proc() {
 
 create_build_targets :: proc(platforms_args: string, build:^m.Build) {
     platforms_str := u.strip_whitespace(platforms_args)
-    defer delete(platforms_str)
-
-    platforms := strings.split(platforms_str, ",")
-    defer delete(platforms) // no need to free each element, as split produces an
-    // array of pointers into the original string
+    platforms := strings.split(platforms_str, ",", context.temp_allocator)
 
     for platform in platforms {
 

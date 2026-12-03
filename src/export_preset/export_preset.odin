@@ -29,8 +29,7 @@ hook :: proc(build_target: ^m.BuildTarget,
     set_defaults(ep, build_target)
     register_api(L, build_target)
 
-    script_path := strings.clone_to_cstring(args.script_path)
-    defer delete(script_path)
+    script_path := strings.clone_to_cstring(args.script_path, context.temp_allocator)
     lua.L_dofile(L, script_path)
 
     if !u.lua_require_function(L, "export_preset") {
@@ -201,22 +200,16 @@ register_api :: proc(L: ^lua.State, build_target: ^m.BuildTarget) {
 // Utils functions
 
 create_res_path :: proc(base_path: string, target_path: string) -> (res_path: string, ok: bool) {
-    rel_path, err := filepath.rel(base_path, target_path)
+    rel_path, err := filepath.rel(base_path, target_path, context.temp_allocator)
     if err != .None {
         l.warning(.EXPORT_PRESET, "Could not get relative path for %s > %s", base_path, target_path)
         return "", false
     }
-    return fmt.tprintf("res://%s", rel_path), true
+    return fmt.aprintf("res://%s", rel_path), true
 }
 
 walk_tree :: proc(dir_abs: string, output: ^[dynamic]string) -> int {
-    paths := make([dynamic]string)
-    defer {
-        for s in paths {
-            delete(s)
-        }
-        delete(paths)
-    }
+    paths := make([dynamic]string, context.temp_allocator)
 
     if u.walk_tree(dir_abs, &paths) != nil {
         l.warning(.EXPORT_PRESET, "Could not traverse tree from '%s'", dir_abs)
