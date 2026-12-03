@@ -11,25 +11,20 @@ import "export_preset"
 import "project_settings"
 
 main :: proc() {
-    track: mem.Tracking_Allocator
-    mem.tracking_allocator_init(&track, context.allocator)
-    context.allocator = mem.tracking_allocator(&track)
-
-    defer {
-        // if len(track.allocation_map) > 0 {
-        //     fmt.eprintf("=== %v allocations not freed: ===\n", len(track.allocation_map))
-        //     for _, entry in track.allocation_map {
-        //         fmt.eprintf("- %v bytes @ %v\n", entry.size, entry.location)
-        //     }
-        // }
-        if len(track.bad_free_array) > 0 {
-            fmt.eprintf("=== %v incorrect frees: ===\n", len(track.bad_free_array))
-            for entry in track.bad_free_array {
-                fmt.eprintf("- %p @ %v\n", entry.memory, entry.location)
-            }
-        }
-        mem.tracking_allocator_destroy(&track)
+    // The tracking allocator wraps the real heap.
+    // Let the arena allocator get its block from the tracker.
+    // That way, the tracker can monitor all allocations.
+    when ODIN_DEBUG {
+        track: mem.Tracking_Allocator
+        mem.tracking_allocator_init(&track, context.allocator)
+        defer report_and_destroy(&track)
+        context.allocator = mem.tracking_allocator(&track)
     }
+
+    run_arena: mem.Dynamic_Arena
+    mem.dynamic_arena_init(&run_arena)
+    defer mem.dynamic_arena_destroy(&run_arena)
+    context.allocator = mem.dynamic_arena_allocator(&run_arena)
 
     fmt.println("== gdbuild ========================================================\n")
 
@@ -141,6 +136,8 @@ main :: proc() {
         // post_export hook
         // * get access to build dir and artifacts
         // * can add files to artifacts (like readme, whatever)
+
+        // free_all(context.temp_allocator)
     }
 
     // update version repo
@@ -176,4 +173,14 @@ create_build_targets :: proc(platforms_args: string, build:^m.Build) {
 
         append(&build.targets, build_target)
     }
+}
+
+report_and_destroy :: proc(track: ^mem.Tracking_Allocator) {
+    for _, entry in track.allocation_map {
+        fmt.eprintf("LEAK %v bytes @ %v\n", entry.size, entry.location)
+    }
+    for entry in track.bad_free_array {
+        fmt.eprintf("BAD FREE %p @ %v\n", entry.memory, entry.location)
+    }
+    mem.tracking_allocator_destroy(track)
 }

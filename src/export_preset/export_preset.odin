@@ -19,9 +19,9 @@ cfg: ^m.Config
 // should be accessible. set_bool("imgui/debug", false), set_string, set_int, set_array ..
 
 hook :: proc(build_target: ^m.BuildTarget, args: ^m.Args, config: ^m.Config, version: ^m.Version) {
-    L: ^lua.State
-    L = lua.L_newstate()
-    lua.L_openlibs(L) // add standard libs to lua script
+    ctx := context
+    L := u.new_lua_state(&ctx)
+    defer lua.close(L)
 
     ep = build_target.export_preset
     cfg = config
@@ -288,7 +288,7 @@ get_array_from_args :: proc(L: ^lua.State, arr: ^[dynamic]string) -> bool {
 // }
 
 lua_set_name :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
     if s, ok := u.get_string(L, 1); ok {
         ep.name = s
     }
@@ -296,7 +296,7 @@ lua_set_name :: proc "c" (L: ^lua.State) -> i32 {
 }
 
 lua_set_custom_features :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
     if s, ok := u.get_string(L, 1); ok {
         ep.custom_features = s
     }
@@ -304,7 +304,7 @@ lua_set_custom_features :: proc "c" (L: ^lua.State) -> i32 {
 }
 
 lua_set_patch_delta_encoding :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
     if b, ok := u.get_bool(L, 1); ok {
         ep.patch_delta_encoding = b
     }
@@ -312,7 +312,7 @@ lua_set_patch_delta_encoding :: proc "c" (L: ^lua.State) -> i32 {
 }
 
 lua_set_patch_delta_compression_level_zstd :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
     if i, ok := u.get_int(L, 1); ok {
         ep.patch_delta_compression_level_zstd = i
     }
@@ -320,7 +320,7 @@ lua_set_patch_delta_compression_level_zstd :: proc "c" (L: ^lua.State) -> i32 {
 }
 
 lua_set_patch_delta_min_reduction :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
     if f, ok := u.get_float(L, 1); ok {
         ep.patch_delta_min_reduction = f
     }
@@ -328,7 +328,7 @@ lua_set_patch_delta_min_reduction :: proc "c" (L: ^lua.State) -> i32 {
 }
 
 lua_set_patch_delta_include_filters :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
     if s, ok := u.get_string(L, 1); ok {
         ep.patch_delta_include_filters = s
     }
@@ -336,7 +336,7 @@ lua_set_patch_delta_include_filters :: proc "c" (L: ^lua.State) -> i32 {
 }
 
 lua_set_patch_delta_exclude_filters :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
     if s, ok := u.get_string(L, 1); ok {
         ep.patch_delta_exclude_filters = s
     }
@@ -344,7 +344,7 @@ lua_set_patch_delta_exclude_filters :: proc "c" (L: ^lua.State) -> i32 {
 }
 
 lua_set_encryption_include_filters :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
     if s, ok := u.get_string(L, 1); ok {
         ep.encryption_include_filters = s
     }
@@ -352,7 +352,7 @@ lua_set_encryption_include_filters :: proc "c" (L: ^lua.State) -> i32 {
 }
 
 lua_set_encryption_exclude_filters :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
     if s, ok := u.get_string(L, 1); ok {
         ep.encryption_exclude_filters = s
     }
@@ -360,7 +360,7 @@ lua_set_encryption_exclude_filters :: proc "c" (L: ^lua.State) -> i32 {
 }
 
 lua_set_seed :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
     if i, ok := u.get_int(L, 1); ok {
         ep.seed = i
     }
@@ -368,7 +368,7 @@ lua_set_seed :: proc "c" (L: ^lua.State) -> i32 {
 }
 
 lua_set_encrypt_pck :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
     if b, ok := u.get_bool(L, 1); ok {
         ep.encrypt_pck = b
     }
@@ -376,7 +376,7 @@ lua_set_encrypt_pck :: proc "c" (L: ^lua.State) -> i32 {
 }
 
 lua_set_encrypt_directory :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
     if b, ok := u.get_bool(L, 1); ok {
         ep.encrypt_directory = b
     }
@@ -384,7 +384,7 @@ lua_set_encrypt_directory :: proc "c" (L: ^lua.State) -> i32 {
 }
 
 lua_set_custom_template_debug :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
     if s, ok := u.get_string(L, 1); ok {
         ep.options.custom_template_debug = s
     }
@@ -392,7 +392,7 @@ lua_set_custom_template_debug :: proc "c" (L: ^lua.State) -> i32 {
 }
 
 lua_set_custom_template_release :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
     if s, ok := u.get_string(L, 1); ok {
         ep.options.custom_template_release = s
     }
@@ -400,7 +400,7 @@ lua_set_custom_template_release :: proc "c" (L: ^lua.State) -> i32 {
 }
 
 lua_set_codesign_enable :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
     if b, ok := u.get_bool(L, 1); ok {
         ep.options.codesign_enable = b
     }
@@ -408,7 +408,7 @@ lua_set_codesign_enable :: proc "c" (L: ^lua.State) -> i32 {
 }
 
 lua_set_codesign_timestamp :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
     if b, ok := u.get_bool(L, 1); ok {
         ep.options.codesign_timestamp = b
     }
@@ -416,7 +416,7 @@ lua_set_codesign_timestamp :: proc "c" (L: ^lua.State) -> i32 {
 }
 
 lua_set_codesign_timestamp_server_url :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
     if s, ok := u.get_string(L, 1); ok {
         ep.options.codesign_timestamp_server_url = s
     }
@@ -424,7 +424,7 @@ lua_set_codesign_timestamp_server_url :: proc "c" (L: ^lua.State) -> i32 {
 }
 
 lua_set_codesign_digest_algorithm :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
     if i, ok := u.get_int(L, 1); ok {
         ep.options.codesign_digest_algorithm = i
     }
@@ -432,7 +432,7 @@ lua_set_codesign_digest_algorithm :: proc "c" (L: ^lua.State) -> i32 {
 }
 
 lua_set_codesign_description :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
     if s, ok := u.get_string(L, 1); ok {
         ep.options.codesign_description = s
     }
@@ -440,7 +440,7 @@ lua_set_codesign_description :: proc "c" (L: ^lua.State) -> i32 {
 }
 
 lua_set_ssh_remote_deploy_enabled :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
     if b, ok := u.get_bool(L, 1); ok {
         ep.options.ssh_remote_deploy_enabled = b
     }
@@ -448,7 +448,7 @@ lua_set_ssh_remote_deploy_enabled :: proc "c" (L: ^lua.State) -> i32 {
 }
 
 lua_set_ssh_remote_deploy_host :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
     if s, ok := u.get_string(L, 1); ok {
         ep.options.ssh_remote_deploy_host = s
     }
@@ -456,7 +456,7 @@ lua_set_ssh_remote_deploy_host :: proc "c" (L: ^lua.State) -> i32 {
 }
 
 lua_set_ssh_remote_deploy_port :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
     if s, ok := u.get_string(L, 1); ok {
         ep.options.ssh_remote_deploy_port = s
     }
@@ -464,7 +464,7 @@ lua_set_ssh_remote_deploy_port :: proc "c" (L: ^lua.State) -> i32 {
 }
 
 lua_set_ssh_remote_deploy_extra_args_ssh :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
     if s, ok := u.get_string(L, 1); ok {
         ep.options.ssh_remote_deploy_extra_args_ssh = s
     }
@@ -472,7 +472,7 @@ lua_set_ssh_remote_deploy_extra_args_ssh :: proc "c" (L: ^lua.State) -> i32 {
 }
 
 lua_set_ssh_remote_deploy_extra_args_scp :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
     if s, ok := u.get_string(L, 1); ok {
         ep.options.ssh_remote_deploy_extra_args_scp = s
     }
@@ -480,7 +480,7 @@ lua_set_ssh_remote_deploy_extra_args_scp :: proc "c" (L: ^lua.State) -> i32 {
 }
 
 lua_set_ssh_remote_deploy_run_script :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
     if s, ok := u.get_string(L, 1); ok {
         ep.options.ssh_remote_deploy_run_script = s
     }
@@ -488,7 +488,7 @@ lua_set_ssh_remote_deploy_run_script :: proc "c" (L: ^lua.State) -> i32 {
 }
 
 lua_set_ssh_remote_deploy_cleanup_script :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
     if s, ok := u.get_string(L, 1); ok {
         ep.options.ssh_remote_deploy_cleanup_script = s
     }

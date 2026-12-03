@@ -37,7 +37,7 @@ files_api :: proc(L: ^lua.State) {
 }
 
 lua_export_all :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
 
     can_set := ep.export_filter == ""
     if !can_set {
@@ -52,7 +52,7 @@ lua_export_all :: proc "c" (L: ^lua.State) -> i32 {
 }
 
 lua_exclude_files_and_dirs :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
 
     // This will allow the function to run when no filter is set,
     // and to call the function multiple times as long as the
@@ -106,7 +106,7 @@ lua_exclude_files_and_dirs :: proc "c" (L: ^lua.State) -> i32 {
 }
 
 lua_export_scenes :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
 
     extensions := [3]string{ ".tscn", ".scn", ".escn" }
 
@@ -166,7 +166,7 @@ lua_export_scenes :: proc "c" (L: ^lua.State) -> i32 {
 }
 
 lua_export_resources :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
 
     // Almost anything can be a resource. Custom resources can be added.
     // There is no way of know exactly all possible resource file extensions.
@@ -215,7 +215,7 @@ lua_export_resources :: proc "c" (L: ^lua.State) -> i32 {
 }
 
 lua_set_include_filter :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
     
     // Note: same as in exclude_filter. If this gets used elsewhere, make it a util function
     filters := make([dynamic]string)
@@ -243,7 +243,7 @@ lua_set_include_filter :: proc "c" (L: ^lua.State) -> i32 {
 }
 
 lua_set_exclude_filter :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
 
     filters := make([dynamic]string)
     defer {
@@ -271,7 +271,7 @@ lua_set_exclude_filter :: proc "c" (L: ^lua.State) -> i32 {
 
 
 lua_set_dedicated_server :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
     if b, ok := u.get_bool(L, 1); ok {
         ep.dedicated_server = b
     }

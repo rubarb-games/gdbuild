@@ -34,7 +34,7 @@ windows_api :: proc(L: ^lua.State) {
 }
 
 lua_set_win_icon :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
 
     icon_path, ok := u.get_string(L, 1)
     if !ok {
@@ -48,7 +48,7 @@ lua_set_win_icon :: proc "c" (L: ^lua.State) -> i32 {
 }
 
 lua_set_win_console_wrapper_icon :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
 
     icon_path, ok := u.get_string(L, 1)
     if !ok {
@@ -62,10 +62,10 @@ lua_set_win_console_wrapper_icon :: proc "c" (L: ^lua.State) -> i32 {
 }
 
 lua_set_win_icon_interpolation :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
 
     interpolation := INTERPOLATE_LANCZOS
-    interp_str, ok := u.get_string(L, 1)
+    interp_str, ok := u.get_string(L, 1, context.temp_allocator)
     
     if !ok {
         l.error(.EXPORT_PRESET, "Called win_icon_interpolation without specifying an interpolation type. Defaults to Lanczos. Valid options are: nearest, bilinear, cubic, trilinear, lanczos")
@@ -89,7 +89,7 @@ lua_set_win_icon_interpolation :: proc "c" (L: ^lua.State) -> i32 {
 }
 
 lua_set_win_file_version :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
     if s, ok := u.get_string(L, 1); ok {
         ep.options.application_modify_resources = true
         ep.options.application_file_version = s
@@ -98,7 +98,7 @@ lua_set_win_file_version :: proc "c" (L: ^lua.State) -> i32 {
 }
 
 lua_set_win_product_version :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
     if s, ok := u.get_string(L, 1); ok {
         ep.options.application_modify_resources = true
         ep.options.application_product_version = s
@@ -107,7 +107,7 @@ lua_set_win_product_version :: proc "c" (L: ^lua.State) -> i32 {
 }
 
 lua_set_win_company_name :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
     if s, ok := u.get_string(L, 1); ok {
         ep.options.application_modify_resources = true
         ep.options.application_company_name = s
@@ -116,7 +116,7 @@ lua_set_win_company_name :: proc "c" (L: ^lua.State) -> i32 {
 }
 
 lua_set_win_product_name :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
     if s, ok := u.get_string(L, 1); ok {
         ep.options.application_modify_resources = true
         ep.options.application_product_name = s
@@ -125,7 +125,7 @@ lua_set_win_product_name :: proc "c" (L: ^lua.State) -> i32 {
 }
 
 lua_set_win_file_description :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
     if s, ok := u.get_string(L, 1); ok {
         ep.options.application_modify_resources = true
         ep.options.application_file_description = s
@@ -134,7 +134,7 @@ lua_set_win_file_description :: proc "c" (L: ^lua.State) -> i32 {
 }
 
 lua_set_win_copyright :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
     if s, ok := u.get_string(L, 1); ok {
         ep.options.application_modify_resources = true
         ep.options.application_copyright = s
@@ -143,7 +143,7 @@ lua_set_win_copyright :: proc "c" (L: ^lua.State) -> i32 {
 }
 
 lua_set_win_trademarks :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
     if s, ok := u.get_string(L, 1); ok {
         ep.options.application_modify_resources = true
         ep.options.application_trademarks = s
@@ -152,14 +152,14 @@ lua_set_win_trademarks :: proc "c" (L: ^lua.State) -> i32 {
 }
 
 lua_set_win_export_angle :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
     if export, ok := u.get_bool(L, 1); ok {
         ep.options.application_export_angle = export ? 1 : 0
     }
     return 0
 }
 lua_set_win_export_d3d12 :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
     if export, ok := u.get_bool(L, 1); ok {
         ep.options.application_export_d3d12 = export ? 1 : 0
     }
@@ -167,7 +167,7 @@ lua_set_win_export_d3d12 :: proc "c" (L: ^lua.State) -> i32 {
 }
 
 lua_set_win_d3d12_agility :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
     if b, ok := u.get_bool(L, 1); ok {
         ep.options.application_d3d12_agility_sdk_multiarch = b
     }

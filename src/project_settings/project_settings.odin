@@ -20,9 +20,9 @@ hook :: proc(build_target: ^m.BuildTarget,
 			 config: ^m.Config, 
 			 version: ^m.Version) {
     
-    L: ^lua.State
-    L = lua.L_newstate()
-    lua.L_openlibs(L) // add standard libs to lua script
+    ctx := context
+    L := u.new_lua_state(&ctx)
+    defer lua.close(L)
 
     register_api(L, build_target)
 
@@ -86,7 +86,7 @@ register_api :: proc(L: ^lua.State, build_target: ^m.BuildTarget) {
 }
 
 lua_set_string :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
 
     section_name, section_ok := u.get_string(L, 1)
     if !section_ok {
@@ -117,7 +117,7 @@ lua_set_string :: proc "c" (L: ^lua.State) -> i32 {
 }
 
 lua_remove_setting :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
     // if s, ok := u.get_string(L, 1); ok {
     //     ep.name = s
     // }

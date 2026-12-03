@@ -1,5 +1,6 @@
 package utils
 
+import "core:c"
 import "core:fmt"
 import "core:os"
 import "core:strings"
@@ -124,20 +125,29 @@ get_bool :: proc(L: ^lua.State, arg_pos: int) -> (value: bool, ok: bool) {
     return bool(lua_bool_val), true
 }
 
-get_string :: proc(L: ^lua.State, arg_pos: int) -> (value: string, ok: bool) {
-    arg_count := lua.gettop(L)
-    if arg_count == 0 {
+// Reads the string argument at `arg_pos` and returns a copy that you own.
+//
+// Lua owns the memory behind lua.tolstring. It can free that memory once
+// the value is no longer referenced, which may happen while the script is
+// still running. So the result is always copied into `allocator`, and the
+// caller chooses how long it lives.
+//
+// Numbers are accepted too and converted to text, as Lua itself does.
+get_string :: proc(L: ^lua.State, arg_pos: int, allocator := context.allocator) -> (value: string, ok: bool) {
+    idx := i32(arg_pos)
+    if !lua.isstring(L, idx) {
         return "", false
     }
-    c_str := lua.tostring(L, i32(arg_pos))
-    if c_str == nil {
-        return "", false
-    }
-    return string(c_str), true
-}
 
-to_string_arr :: proc(L: ^lua.State, arg: i32) -> ^[]string {
-    return (^[]string)(lua.touserdata(L, arg))
+    length: c.size_t
+    c_str := lua.tolstring(L, idx, &length)
+    lua_owned := strings.string_from_ptr(cast(^u8)c_str, int(length))
+
+    owned, err := strings.clone(lua_owned, allocator)
+    if err != nil {
+        return "", false
+    }
+    return owned, true
 }
 
 get_int :: proc(L: ^lua.State, arg_pos: int) -> (value: int, ok: bool) {
@@ -162,7 +172,6 @@ lua_require_function :: proc(L: ^lua.State, function_name: cstring) -> bool {
     lua.getglobal(L, function_name)
     if !lua.isfunction(L, -1) {
         lua.pop(L, 1)
-        lua.close(L)
         return false
     }
     return true

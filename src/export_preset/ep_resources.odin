@@ -27,10 +27,10 @@ resources_api :: proc(L: ^lua.State) {
 }
 
 lua_set_script_export_mode :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
 
     export_mode := SCRIPT_EXPORT_MODE_TEXT
-    mode, ok_mode := u.get_string(L, 1)
+    mode, ok_mode := u.get_string(L, 1, context.temp_allocator)
 
     if !ok_mode {
         l.warning(.EXPORT_PRESET, "Called script_export_mode without specifying an export mode. Defaults to 'text'.")
@@ -50,7 +50,7 @@ lua_set_script_export_mode :: proc "c" (L: ^lua.State) -> i32 {
 }
 
 lua_set_embed_pck :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
     
     embed_pck, ok := u.get_bool(L, 1)
     if !ok {
@@ -63,7 +63,7 @@ lua_set_embed_pck :: proc "c" (L: ^lua.State) -> i32 {
 }
 
 lua_set_architecture :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
 
     arch, ok := u.get_string(L, 1)
     if !ok {
@@ -82,7 +82,7 @@ lua_set_architecture :: proc "c" (L: ^lua.State) -> i32 {
 }
 
 lua_set_texture_formats :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
 
     formats := make([dynamic]string)
     did_get_formats := get_array_from_args(L, &formats)
@@ -110,7 +110,7 @@ lua_set_texture_formats :: proc "c" (L: ^lua.State) -> i32 {
 }
 
 lua_set_shader_baker :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
     
     enabled, ok := u.get_bool(L, 1)
     if !ok {

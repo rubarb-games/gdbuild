@@ -13,10 +13,10 @@ import u "utils"
 cfg: ^m.Config
 
 config_hook :: proc(config: ^m.Config, args: ^m.Args) {
-    L: ^lua.State
-    L = lua.L_newstate()
-    lua.L_openlibs(L) // add standard libs to lua script
-    
+    ctx := context
+    L := u.new_lua_state(&ctx)
+    defer lua.close(L)
+
     register_api(L)
 
     cfg = config
@@ -69,7 +69,7 @@ register_api :: proc(L: ^lua.State) {
 }
 
 lua_set_version_repo :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
     if s, ok := u.get_string(L, 1); ok {
         cfg.version_repo = s
     }
@@ -77,7 +77,7 @@ lua_set_version_repo :: proc "c" (L: ^lua.State) -> i32 {
 }
 
 lua_set_folder_project :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
     if s, ok := u.get_string(L, 1); ok {
         cfg.folder_project = s
         folder_project_abs, abs_ok := u.get_absolute_path(cfg.folder_project)
@@ -90,7 +90,7 @@ lua_set_folder_project :: proc "c" (L: ^lua.State) -> i32 {
 }
 
 lua_set_godot_version :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
     if s, ok := u.get_string(L, 1); ok {
         cfg.godot_version = s
     }
@@ -98,7 +98,7 @@ lua_set_godot_version :: proc "c" (L: ^lua.State) -> i32 {
 }
 
 lua_set_repo_url :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
     if s, ok := u.get_string(L, 1); ok {
         cfg.repo_url = s
     }
@@ -106,7 +106,7 @@ lua_set_repo_url :: proc "c" (L: ^lua.State) -> i32 {
 }
 
 lua_set_repo_branch :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
     if s, ok := u.get_string(L, 1); ok {
         cfg.repo_branch = s
     }
@@ -114,7 +114,7 @@ lua_set_repo_branch :: proc "c" (L: ^lua.State) -> i32 {
 }
 
 lua_set_repo_commit :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
     if s, ok := u.get_string(L, 1); ok {
         cfg.repo_commit = s
     }
@@ -122,7 +122,7 @@ lua_set_repo_commit :: proc "c" (L: ^lua.State) -> i32 {
 }
 
 lua_set_preprocessor :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
     if s, ok := u.get_string(L, 1); ok {
         cfg.godot_preprocessor = s
     }

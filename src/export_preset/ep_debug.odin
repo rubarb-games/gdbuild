@@ -19,8 +19,8 @@ debug_api :: proc(L: ^lua.State) {
 }
 
 lua_set_export_console_wrapper :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
-    if s, ok := u.get_string(L, 1); ok {
+    context = u.lua_callback_context(L)
+    if s, ok := u.get_string(L, 1, context.temp_allocator); ok {
         switch s {
             case "no":
                 ep.options.debug_export_console_wrapper = CONSOLE_WRAPPER_NO

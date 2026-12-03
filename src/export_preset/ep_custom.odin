@@ -15,7 +15,7 @@ custom_api :: proc(L: ^lua.State) {
 }
 
 lua_set_custom :: proc "c" (L: ^lua.State) -> i32 {
-    context = runtime.default_context()
+    context = u.lua_callback_context(L)
 
     if custom, ok := u.get_string(L, 1); ok {
         append(&ep.options.custom, custom)
