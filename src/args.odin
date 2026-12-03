@@ -7,14 +7,15 @@ import m "models"
 import l "logger"
 import u "utils"
 
-parse_args :: proc(args: ^m.Args) {
+parse_args :: proc(args: ^m.Args) -> bool {
     err := flags.parse(args, os.args[1:])
     if err != nil {
         l.fatal(.CONFIG, "Error parsing arguments: %v", err)
         stderr_stream := os.to_stream(os.stderr)
         flags.write_usage(stderr_stream, m.Args, os.args[0])
-        os.exit(1)
+        return false
     }
+    return true
 }
 
 validate_args :: proc(args: ^m.Args) -> bool {

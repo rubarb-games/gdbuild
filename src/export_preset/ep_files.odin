@@ -64,9 +64,9 @@ lua_exclude_files_and_dirs :: proc "c" (L: ^lua.State) -> i32 {
     }
 
     dirs := make([dynamic]string)
-    did_get_arr := get_array_from_args(L, &dirs)
-    if !did_get_arr {
-        return 1
+    get_arr_err := get_array_from_args(L, &dirs)
+    if get_arr_err != "" {
+        return u.raise_lua_error(L, get_arr_err)
     }
 
     for dir in dirs {
@@ -118,7 +118,7 @@ lua_export_scenes :: proc "c" (L: ^lua.State) -> i32 {
         // TODO: Provide a more helpful warning. This happens because one of the
         // other exclude/include functions have already been run
         l.warning(.EXPORT_PRESET, "Cannot set 'export_filter' to '%s'. It is currently '%s'.", FILTER_SCENES, ep.export_filter)
-        return 1
+        return 0
     }
 
     scenes := make([dynamic]string)
@@ -129,9 +129,9 @@ lua_export_scenes :: proc "c" (L: ^lua.State) -> i32 {
         delete(scenes)
     }
 
-    did_get_arr := get_array_from_args(L, &scenes)
-    if !did_get_arr {
-        return 1
+    get_arr_err := get_array_from_args(L, &scenes)
+    if get_arr_err != "" {
+        return u.raise_lua_error(L, get_arr_err)
     }
 
     for scene in scenes {
@@ -190,9 +190,9 @@ lua_export_resources :: proc "c" (L: ^lua.State) -> i32 {
         delete(paths)
     }
 
-    did_get_arr := get_array_from_args(L, &paths)
-    if !did_get_arr {
-        return 1
+    get_arr_err := get_array_from_args(L, &paths)
+    if get_arr_err != "" {
+        return u.raise_lua_error(L, get_arr_err)
     }
 
     for file_path in paths {
@@ -226,9 +226,9 @@ lua_set_include_filter :: proc "c" (L: ^lua.State) -> i32 {
         delete(filters)
     }
 
-    did_get_arr := get_array_from_args(L, &filters)
-    if !did_get_arr {
-        return 1
+    get_arr_err := get_array_from_args(L, &filters)
+    if get_arr_err != "" {
+        return u.raise_lua_error(L, get_arr_err)
     }
 
     filter_str, join_err := strings.join(filters[:], ",")
@@ -253,9 +253,9 @@ lua_set_exclude_filter :: proc "c" (L: ^lua.State) -> i32 {
         delete(filters)
     }
 
-    did_get_arr := get_array_from_args(L, &filters)
-    if !did_get_arr {
-        return 1
+    get_arr_err := get_array_from_args(L, &filters)
+    if get_arr_err != "" {
+        return u.raise_lua_error(L, get_arr_err)
     }
 
     filter_str, join_err := strings.join(filters[:], ",")

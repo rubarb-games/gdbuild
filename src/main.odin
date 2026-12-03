@@ -1,5 +1,6 @@
 package main
 
+import "core:os"
 import "core:fmt"
 import "core:strings"
 import "core:mem"
@@ -48,7 +49,10 @@ main :: proc() {
     }
 
     // Command line arguments
-    parse_args(&args)
+    if !parse_args(&args) {
+        os.exit(1)
+    }
+
     validate_args(&args)
     print_args(&args)
 
@@ -65,7 +69,10 @@ main :: proc() {
     cfg.build_mode = args.build_mode
 
     // Build Config
-    config_hook(&cfg, &args)
+    if !config_hook(&cfg, &args) {
+        os.exit(1)
+    }
+
     print_config(&cfg)
 
     // post config:
@@ -128,7 +135,10 @@ main :: proc() {
 
         // Export Preset
         // overwrites the preset
-        export_preset.hook(build_target, &args, &cfg, &version)
+        if !export_preset.hook(build_target, &args, &cfg, &version) {
+            l.error(.EXPORT_PRESET, "Could not execute hook for export presets. Abort the build for %s amd continue to the next.", build_target.name)
+            continue
+        }
         
         // pre_export hook
         // * expose a reimport_assets function to lua

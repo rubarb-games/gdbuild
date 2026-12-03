@@ -14,10 +14,11 @@ import u "../utils"
 ep: ^m.ExportPreset
 cfg: ^m.Config
 
-// for lua to add custom settings for addons, a more generic function for setting key value pairs
-// should be accessible. set_bool("imgui/debug", false), set_string, set_int, set_array ..
-
-hook :: proc(build_target: ^m.BuildTarget, args: ^m.Args, config: ^m.Config, version: ^m.Version) {
+hook :: proc(build_target: ^m.BuildTarget, 
+             args: ^m.Args, 
+             config: ^m.Config, 
+             version: ^m.Version) -> bool {
+    
     ctx := context
     L := u.new_lua_state(&ctx)
     defer lua.close(L)
@@ -34,7 +35,7 @@ hook :: proc(build_target: ^m.BuildTarget, args: ^m.Args, config: ^m.Config, ver
 
     if !u.lua_require_function(L, "export_preset") {
         l.fatal(.EXPORT_PRESET, "No 'export_preset' function found in %s. Cannot export Godot project", args.script_path)
-        os.exit(1)
+        return false
     }
 
     u.lua_pass_args(L, args)
@@ -47,6 +48,7 @@ hook :: proc(build_target: ^m.BuildTarget, args: ^m.Args, config: ^m.Config, ver
         err_msg := lua.tostring(L, -1)
         l.error(.EXPORT_PRESET, strings.clone_from_cstring(err_msg))
         fmt.println("Lua err: ", err_msg)
+        return false
     }
 
     set_required(ep)
@@ -59,10 +61,11 @@ hook :: proc(build_target: ^m.BuildTarget, args: ^m.Args, config: ^m.Config, ver
     })
     if join_err != nil {
         l.error(.CONFIG, "Cannot create file path for ./export_presets.cfg. Export presets will not be updated.")
-        return
+        return false
     }
 
     write_file(ep, preset_path)
+    return true
 }
 
 @(private = "file")
@@ -234,13 +237,11 @@ walk_tree :: proc(dir_abs: string, output: ^[dynamic]string) -> int {
     return 0
 }
 
-get_array_from_args :: proc(L: ^lua.State, arr: ^[dynamic]string) -> bool {
+get_array_from_args :: proc(L: ^lua.State, arr: ^[dynamic]string) -> (err: string) {
     // Check that the first argument on the stack is a lua table.
     // Seems like there is no difference between a table and array in lua.
     if !lua.istable(L, 1) {
-        lua.pushstring(L, "Expected a table (array) as argument")
-        lua.error(L)
-        return false
+        return "Expected a table (array) as argument"
     }
 
     length := int(lua.rawlen(L, 1))
@@ -248,21 +249,17 @@ get_array_from_args :: proc(L: ^lua.State, arr: ^[dynamic]string) -> bool {
     // Pull values from the lua array. Lua indices starts at 1 (wtf?)
     for i in 1..=length {
         lua.rawgeti(L, 1, lua.Integer(i)) // Pushes value onto stack
+        defer lua.pop(L, 1)
 
         // Verify the element is actually a string (or convertible to one)
         if !lua.isstring(L, -1) {
-            lua.pop(L, 1)
-            lua.pushstring(L, "All elements in the array must be strings")
-            lua.error(L)
-            return false
+            return "All elements in the array must be strings"
         }
 
-        c_str := lua.tostring(L, -1)
-        append(arr, strings.clone_from_cstring(c_str))
-        lua.pop(L, 1) // Pop value from the stack
+        append(arr, strings.clone_from_cstring(lua.tostring(L, -1)))
     }
 
-    return true
+    return ""
 }
 
 // Implement later, when needed

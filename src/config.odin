@@ -1,5 +1,8 @@
 package main
 
+// should be in a separate package, and expose a hook function to
+// better communicate what it does
+
 import "core:os"
 import "core:fmt"
 import "core:strings"
@@ -12,7 +15,7 @@ import u "utils"
 
 cfg: ^m.Config
 
-config_hook :: proc(config: ^m.Config, args: ^m.Args) {
+config_hook :: proc(config: ^m.Config, args: ^m.Args) -> bool {
     ctx := context
     L := u.new_lua_state(&ctx)
     defer lua.close(L)
@@ -27,7 +30,7 @@ config_hook :: proc(config: ^m.Config, args: ^m.Args) {
 
     if !u.lua_require_function(L, "build_config") {
         l.fatal(.CONFIG, "Cannot find a function called 'build_config' in %s. Abort", args.script_path)
-        os.exit(1)
+        return false
     }
 
     // put the Args on the lua stack as a table
@@ -39,7 +42,10 @@ config_hook :: proc(config: ^m.Config, args: ^m.Args) {
         err_msg := lua.tostring(L, -1)
         l.error(.CONFIG, strings.clone_from_cstring(err_msg))
         fmt.println("Lua err: ", err_msg)
+        return false
     }
+
+    return true
 }
 
 print_config :: proc(cfg: ^m.Config) {

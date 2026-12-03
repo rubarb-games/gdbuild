@@ -30,3 +30,15 @@ lua_callback_context :: proc "contextless" (L: ^lua.State) -> runtime.Context {
     ctx := (^^runtime.Context)(lua.getextraspace(L))^
     return ctx^
 }
+
+// Raises a Lua error prefixed with the script location ("main.lua:42: ...").
+// Never returns. Call it only as the last step of a callback, when no
+// defers are pending.
+raise_lua_error :: proc(L: ^lua.State, msg: string) -> i32 {
+    lua.L_where(L, 1) // pushes filename and line number
+    lua.pushlstring(L, cstring(raw_data(msg)), len(msg))
+    lua.concat(L, 2)
+    lua.error(L)
+    return 0 // never reached
+}
+
