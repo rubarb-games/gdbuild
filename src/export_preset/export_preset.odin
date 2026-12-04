@@ -56,7 +56,7 @@ hook :: proc(build_target: ^m.BuildTarget,
     preset_path, join_err := filepath.join({
         cfg.folder_project_abs, 
         "export_presets.cfg",
-        // fmt.tprintf("export_presets_%s.cfg", build_target.name)
+        context.temp_allocator
     })
     if join_err != nil {
         l.error(.CONFIG, "Cannot create file path for ./export_presets.cfg. Export presets will not be updated.")

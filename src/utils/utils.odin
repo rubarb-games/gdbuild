@@ -54,7 +54,7 @@ walk_tree :: proc(abs_path: string, path_buffer: ^[dynamic]string) -> os.Error {
 
     for info in file_infos {
         // Use filepath.join to correctly stitch the parent path and the file name
-        full_path, join_err := filepath.join({abs_path, info.name})
+        full_path, join_err := filepath.join({abs_path, info.name}, path_buffer.allocator)
         
         // Append the current path to your dynamic array buffer
         append(path_buffer, full_path)
