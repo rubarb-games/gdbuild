@@ -248,8 +248,7 @@ get_array_from_args :: proc(L: ^lua.State, arr: ^[dynamic]string) -> (err: strin
         if !lua.isstring(L, -1) {
             return "All elements in the array must be strings"
         }
-
-        append(arr, strings.clone_from_cstring(lua.tostring(L, -1)))
+        append(arr, strings.clone_from_cstring(lua.tostring(L, -1), arr.allocator))
     }
 
     return ""
