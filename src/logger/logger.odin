@@ -72,13 +72,16 @@ log :: proc(level: LogType, category: LogCategory, message: string) {
     append(&entries, entry)
 
     hour, minute, second := time.clock_from_time(entry.time)
-    fmt.printfln("%s %s",
-        colorize_tags(fmt.tprintf("[%02d:%02d:%02d] [%v] [%v]", 
-            hour, minute, second,
-            entry.level, 
-            entry.category), 
-        level),
-    colorize_msg(entry.message, level))
+    fmt.printfln("%s[%02d:%02d:%02d] [%v] [%v]%s %s%s%s",
+        tag_color(level),
+        hour, minute, second,
+        entry.level, 
+        entry.category,
+        RESET,
+
+        msg_color(level), 
+        message,
+        RESET)
 }
 
 trace :: proc(category: LogCategory, format: string, args: ..any) {
@@ -106,28 +109,28 @@ fatal :: proc(category: LogCategory, format: string, args: ..any) {
 }
 
 @(private = "file")
-colorize_tags :: proc(msg: string, log_type: LogType) -> string {
+tag_color :: proc(log_type: LogType) -> string {
     switch log_type {
-    case .TRACE: return white(msg)
-    case .DEBUG: return white(msg)
-    case .INFO: return green(msg)
-    case .WARNING: return yellow(msg)
-    case .ERROR: return red(msg)
-    case .FATAL: return on_bright_red(msg)
-    case: return white(msg)
+    case .TRACE: return WHITE
+    case .DEBUG: return WHITE
+    case .INFO: return WHITE
+    case .WARNING: return YELLOW
+    case .ERROR: return RED
+    case .FATAL: return ON_BRIGHT_RED
+    case: return WHITE
     }
 }
 
 @(private = "file")
-colorize_msg :: proc(msg: string, log_type: LogType) -> string {
+msg_color :: proc(log_type: LogType) -> string {
     switch log_type {
-    case .TRACE: return white(msg)
-    case .DEBUG: return white(msg)
-    case .INFO: return green(msg)
-    case .WARNING: return yellow(msg)
-    case .ERROR: return red(msg)
-    case .FATAL: return bright_red(msg)
-    case: return white(msg)
+    case .TRACE: return WHITE
+    case .DEBUG: return WHITE
+    case .INFO: return BRIGHT_WHITE
+    case .WARNING: return YELLOW
+    case .ERROR: return RED
+    case .FATAL: return BRIGHT_RED
+    case: return WHITE
     }
 }
 

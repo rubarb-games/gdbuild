@@ -65,6 +65,8 @@ INVERSE_RESET :: ESC + "27m"
 HIDDEN_RESET :: ESC + "28m"
 STRIKETHROUGH_RESET :: ESC + "29m"
 
+// Using any of these functions causes a lot of unnecessary memory
+// allocations. Logger uses the color codes directly.
 
 @(private = "package")
 color :: proc(color, input: string, allocator := context.allocator) -> string {
