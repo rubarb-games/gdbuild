@@ -40,7 +40,7 @@ hook :: proc(build_target: ^m.BuildTarget,
     u.lua_pass_args(L, args)
     u.lua_pass_version(L, version)
     u.lua_pass_config(L, config)
-    lua.pushstring(L, strings.clone_to_cstring(build_target.name))
+    lua.pushlstring(L, cstring(raw_data(build_target.name)), len(build_target.name))
 
     // Call the function
     if lua.pcall(L, 4, 0, 0) != 0 {
