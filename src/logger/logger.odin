@@ -26,7 +26,6 @@ LogCategory :: enum {
     ARCHIVE,
     PLATFORM,
     DISTRIBUTION,
-    PROJECT_SETTINGS,
 }
 
 LogEntry :: struct {
