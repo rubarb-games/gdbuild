@@ -39,7 +39,7 @@ config_hook :: proc(config: ^m.Config, args: ^m.Args) -> bool {
     // 1 arguments, 0 return values
     if lua.pcall(L, 1, 0, 0) != 0 {
         err_msg := lua.tostring(L, -1)
-        l.error(.CONFIG, strings.clone_from_cstring(err_msg))
+        l.error(.CONFIG, "%s", err_msg)
         fmt.println("Lua err: ", err_msg)
         return false
     }

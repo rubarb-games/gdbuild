@@ -45,7 +45,7 @@ hook :: proc(build_target: ^m.BuildTarget,
     // Call the function
     if lua.pcall(L, 4, 0, 0) != 0 {
         err_msg := lua.tostring(L, -1)
-        l.error(.EXPORT_PRESET, strings.clone_from_cstring(err_msg))
+        l.error(.EXPORT_PRESET, "%s", err_msg)
         fmt.println("Lua err: ", err_msg)
         return false
     }
