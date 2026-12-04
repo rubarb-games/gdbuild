@@ -9,22 +9,14 @@ import l "../logger"
 
 main :: proc() {}
 
-write_string :: proc(sb: ^strings.Builder, value: string) {
-    strings.write_string(sb, fmt.tprintln(value))
-}
-
-write_stringf :: proc(sb: ^strings.Builder, format: string, values: ..any) {
-    strings.write_string(sb, fmt.tprintfln(format, ..values))
-}
-
 serialize :: proc(preset: ^m.ExportPreset, sb: ^strings.Builder) {
-    write_string(sb, "[preset.0]")
+    fmt.sbprintln(sb, "[preset.0]")
 
-    write_stringf(sb, "name=%q", ep.name)
-    write_stringf(sb, "platform=%q", preset.platform)
-    write_stringf(sb, "runnable=%v", preset.runnable)
-    write_stringf(sb, "dedicated_server=%v", preset.dedicated_server)
-    write_stringf(sb, "custom_features=%q", preset.custom_features)
+    fmt.sbprintfln(sb, "name=%q", ep.name)
+    fmt.sbprintfln(sb, "platform=%q", preset.platform)
+    fmt.sbprintfln(sb, "runnable=%v", preset.runnable)
+    fmt.sbprintfln(sb, "dedicated_server=%v", preset.dedicated_server)
+    fmt.sbprintfln(sb, "custom_features=%q", preset.custom_features)
     
     // Unnecessary. It is passed to the editor via command line
     // write_stringf(sb, "export_path=%q", preset.export_path)
@@ -45,68 +37,68 @@ serialize :: proc(preset: ^m.ExportPreset, sb: ^strings.Builder) {
 
     // ep_files
 
-    write_stringf(sb, "export_filter=%q", preset.export_filter)  
-    write_stringf(sb, "include_filter=%q", preset.include_filter)
-    write_stringf(sb, "exclude_filter=%q", preset.exclude_filter)
+    fmt.sbprintfln(sb, "export_filter=%q", preset.export_filter)  
+    fmt.sbprintfln(sb, "include_filter=%q", preset.include_filter)
+    fmt.sbprintfln(sb, "exclude_filter=%q", preset.exclude_filter)
     serialize_packed_string_array(sb, "export_files", preset.export_files)
 
     // ep_resources
 
-    write_stringf(sb, "script_export_mode=%v", preset.script_export_mode)
+    fmt.sbprintfln(sb, "script_export_mode=%v", preset.script_export_mode)
     
     // ...
 
     serialize_packed_string_array(sb, "patches", preset.patches)
-    write_stringf(sb, "patch_delta_encoding=%v", preset.patch_delta_encoding)
-    write_stringf(sb, "patch_delta_compression_level_zstd=%d", preset.patch_delta_compression_level_zstd)
-    write_stringf(sb, "patch_delta_min_reduction=%g", preset.patch_delta_min_reduction)
-    write_stringf(sb, "patch_delta_include_filters=%q", preset.patch_delta_include_filters)
-    write_stringf(sb, "patch_delta_exclude_filters=%q", preset.patch_delta_exclude_filters)
+    fmt.sbprintfln(sb, "patch_delta_encoding=%v", preset.patch_delta_encoding)
+    fmt.sbprintfln(sb, "patch_delta_compression_level_zstd=%d", preset.patch_delta_compression_level_zstd)
+    fmt.sbprintfln(sb, "patch_delta_min_reduction=%g", preset.patch_delta_min_reduction)
+    fmt.sbprintfln(sb, "patch_delta_include_filters=%q", preset.patch_delta_include_filters)
+    fmt.sbprintfln(sb, "patch_delta_exclude_filters=%q", preset.patch_delta_exclude_filters)
 
-    write_stringf(sb, "encryption_include_filters=%q", preset.encryption_include_filters)
-    write_stringf(sb, "encryption_exclude_filters=%q", preset.encryption_exclude_filters)
-    write_stringf(sb, "encrypt_pck=%v", preset.encrypt_pck)
-    write_stringf(sb, "encrypt_directory=%v", preset.encrypt_directory)
-    write_stringf(sb, "seed=%d", preset.seed)
+    fmt.sbprintfln(sb, "encryption_include_filters=%q", preset.encryption_include_filters)
+    fmt.sbprintfln(sb, "encryption_exclude_filters=%q", preset.encryption_exclude_filters)
+    fmt.sbprintfln(sb, "encrypt_pck=%v", preset.encrypt_pck)
+    fmt.sbprintfln(sb, "encrypt_directory=%v", preset.encrypt_directory)
+    fmt.sbprintfln(sb, "seed=%d", preset.seed)
 
     // Export Preset Options
 
-    write_string(sb, "")
-    write_string(sb, "[preset.0.options]")
+    fmt.sbprintln(sb, "")
+    fmt.sbprintln(sb, "[preset.0.options]")
 
     // ep_debug
 
-    write_stringf(sb, "debug/export_console_wrapper=%d", preset.options.debug_export_console_wrapper)
+    fmt.sbprintfln(sb, "debug/export_console_wrapper=%d", preset.options.debug_export_console_wrapper)
 
     // ep_resources
 
-    write_stringf(sb, "binary_format/embed_pck=%v", preset.options.binary_format_embed_pck)
-    write_stringf(sb, "binary_format/architecture=%q", preset.options.binary_format_architecture)
-    write_stringf(sb, "texture_format/s3tc_bptc=%v", preset.options.texture_format_s3tc_bptc)
-    write_stringf(sb, "texture_format/etc2_astc=%v", preset.options.texture_format_etc2_astc)
-    write_stringf(sb, "shader_baker/enabled=%v", preset.options.shader_baker_enabled)
+    fmt.sbprintfln(sb, "binary_format/embed_pck=%v", preset.options.binary_format_embed_pck)
+    fmt.sbprintfln(sb, "binary_format/architecture=%q", preset.options.binary_format_architecture)
+    fmt.sbprintfln(sb, "texture_format/s3tc_bptc=%v", preset.options.texture_format_s3tc_bptc)
+    fmt.sbprintfln(sb, "texture_format/etc2_astc=%v", preset.options.texture_format_etc2_astc)
+    fmt.sbprintfln(sb, "shader_baker/enabled=%v", preset.options.shader_baker_enabled)
 
     // ep_platform_win
 
-    write_stringf(sb, "application/modify_resources=%v", preset.options.application_modify_resources)
-    write_stringf(sb, "application/icon=%q", preset.options.application_icon)
-    write_stringf(sb, "application/console_wrapper_icon=%q", preset.options.application_console_wrapper_icon)
-    write_stringf(sb, "application/icon_interpolation=%d", preset.options.application_icon_interpolation)
-    write_stringf(sb, "application/file_version=%q", preset.options.application_file_version)
-    write_stringf(sb, "application/product_version=%q", preset.options.application_product_version)
-    write_stringf(sb, "application/company_name=%q", preset.options.application_company_name)
-    write_stringf(sb, "application/product_name=%q", preset.options.application_product_name)
-    write_stringf(sb, "application/file_description=%q", preset.options.application_file_description)
-    write_stringf(sb, "application/copyright=%q", preset.options.application_copyright)
-    write_stringf(sb, "application/trademarks=%q", preset.options.application_trademarks)
-    write_stringf(sb, "application/export_angle=%d", preset.options.application_export_angle)
-    write_stringf(sb, "application/export_d3d12=%d", preset.options.application_export_d3d12)
-    write_stringf(sb, "application/d3d12_agility_sdk_multiarch=%v", preset.options.application_d3d12_agility_sdk_multiarch)
+    fmt.sbprintfln(sb, "application/modify_resources=%v", preset.options.application_modify_resources)
+    fmt.sbprintfln(sb, "application/icon=%q", preset.options.application_icon)
+    fmt.sbprintfln(sb, "application/console_wrapper_icon=%q", preset.options.application_console_wrapper_icon)
+    fmt.sbprintfln(sb, "application/icon_interpolation=%d", preset.options.application_icon_interpolation)
+    fmt.sbprintfln(sb, "application/file_version=%q", preset.options.application_file_version)
+    fmt.sbprintfln(sb, "application/product_version=%q", preset.options.application_product_version)
+    fmt.sbprintfln(sb, "application/company_name=%q", preset.options.application_company_name)
+    fmt.sbprintfln(sb, "application/product_name=%q", preset.options.application_product_name)
+    fmt.sbprintfln(sb, "application/file_description=%q", preset.options.application_file_description)
+    fmt.sbprintfln(sb, "application/copyright=%q", preset.options.application_copyright)
+    fmt.sbprintfln(sb, "application/trademarks=%q", preset.options.application_trademarks)
+    fmt.sbprintfln(sb, "application/export_angle=%d", preset.options.application_export_angle)
+    fmt.sbprintfln(sb, "application/export_d3d12=%d", preset.options.application_export_d3d12)
+    fmt.sbprintfln(sb, "application/d3d12_agility_sdk_multiarch=%v", preset.options.application_d3d12_agility_sdk_multiarch)
 
     // ...
 
-    write_stringf(sb, "custom_template/debug=%q", preset.options.custom_template_debug)
-    write_stringf(sb, "custom_template/release=%q", preset.options.custom_template_release)
+    fmt.sbprintfln(sb, "custom_template/debug=%q", preset.options.custom_template_debug)
+    fmt.sbprintfln(sb, "custom_template/release=%q", preset.options.custom_template_release)
 
     // fmt.sbprintfln(&sb, "codesign/enable=%v", preset.options.codesign_enable)
     // fmt.sbprintfln(&sb, "codesign/timestamp=%v", preset.options.codesign_timestamp)
@@ -127,20 +119,20 @@ serialize :: proc(preset: ^m.ExportPreset, sb: ^strings.Builder) {
     // CUSTOM
 
     for custom in preset.options.custom {
-        write_stringf(sb, custom)
+        fmt.sbprintln(sb, custom)
     }
 }
 
 @(private = "file")
 serialize_packed_string_array :: proc(sb: ^strings.Builder, key: string, values: [dynamic]string) {
-    strings.write_string(sb, fmt.tprintf("%s=PackedStringArray(", key))
+    fmt.sbprintf(sb, "%s=PackedStringArray(", key)
     for value, i in values {
         if i > 0 {
-            strings.write_string(sb, ", ")
+            fmt.sbprint(sb, ", ")
         }
-        strings.write_string(sb, fmt.tprintf("%q", value))
+        fmt.sbprintf(sb, "%q", value)
     }
-    strings.write_string(sb, ")\n")
+    fmt.sbprintln(sb, ")")
 }
 
 write_file :: proc(ep: ^m.ExportPreset, path: string) {
