@@ -37,17 +37,6 @@ main :: proc() {
         live = false
     }
 
-    // Default config
-    cfg := m.Config {
-        repo_branch = "main",
-    }
-
-    build := m.Build {
-        args = &args,
-        config = &cfg,
-        targets = [dynamic]^m.BuildTarget{},
-    }
-
     // Command line arguments
     if !parse_args(&args) {
         os.exit(1)
@@ -61,6 +50,17 @@ main :: proc() {
     }
 
     // l.set_dump_location(args.log_dir, args.log_file)
+
+    // Default config
+    cfg := m.Config {
+        repo_branch = "main",
+    }
+
+    build := m.Build {
+        args = &args,
+        config = &cfg,
+        targets = make([]m.BuildTarget, len(args.platforms_arr)),
+    }
 
     create_build_targets(args.platforms, &build)
 
@@ -119,7 +119,7 @@ main :: proc() {
     // duplicate project tree, once for each target?
     // * would make it safer to make changes per target
 
-    for build_target in build.targets {
+    for &build_target in build.targets {
         // Runs at the end of the loop, regardless of how the loop
         // ends
         defer free_all(context.temp_allocator)
@@ -127,11 +127,11 @@ main :: proc() {
         l.info(.CONFIG, "Current build target: %v", build_target.name)
 
         // Project Settings
-        project_settings.hook(build_target, &args, &cfg, &version)
+        project_settings.hook(&build_target, &args, &cfg, &version)
 
         // Export Preset
         // overwrites the preset
-        if !export_preset.hook(build_target, &args, &cfg, &version) {
+        if !export_preset.hook(&build_target, &args, &cfg, &version) {
             l.error(.EXPORT_PRESET, "Could not execute hook for export presets. Abort the build for %s amd continue to the next.", build_target.name)
             continue
         }
@@ -167,18 +167,11 @@ create_build_targets :: proc(platforms_args: string, build:^m.Build) {
     platforms_str := u.strip_whitespace(platforms_args)
     platforms := strings.split(platforms_str, ",", context.temp_allocator)
 
-    for platform in platforms {
-
-        exp_options := new(m.ExportPresetOptions)
-        
-        exp_preset := new(m.ExportPreset)
-        exp_preset.options = exp_options
-
-        build_target := new(m.BuildTarget)
-        build_target.name = strings.clone(platform)
-        build_target.export_preset = exp_preset
-
-        append(&build.targets, build_target)
+    for platform, i in platforms {
+        build.targets[i] = m.BuildTarget {
+            name = strings.clone(platform),
+            export_preset = {},
+        }
     }
 }
 

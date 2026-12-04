@@ -108,7 +108,10 @@ function export_preset(args, version, config, platform)
 
 	switch(args.build_type, {
 		["full"] = function()
-			export_all()
+			-- export_all()
+			exclude({
+				"dev_tools",
+			})
 		end,
 		
 		["playtest"] = function()

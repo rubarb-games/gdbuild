@@ -19,19 +19,21 @@ Args :: struct {
     // Can pass a comma separated list of platforms(?)
     // platform: string - specify target platform. Danger! It will cause builds to get out of sync. Maybe it should demand a dry run? if out of sync builds are ok, then saving current version needs to specify platform
     platforms: string   `args:"name=platforms"         usage:"Comma separated list of platforms to build to."`,
+
+    platforms_arr: []string,
 }
 
 Build :: struct {
     args: ^Args,
     version: ^Version,
     config: ^Config,
-    targets: [dynamic]^BuildTarget,
+    targets: []BuildTarget,
 }
 
 BuildTarget :: struct {
     name: string,
     //project_settings: ^ProjectSettings,
-    export_preset: ^ExportPreset,
+    export_preset: ExportPreset,
     //preprocess function name? Call into lua
 }
 
@@ -156,7 +158,7 @@ ExportPreset :: struct {
     encrypt_directory:      bool,
     script_export_mode:     int,
 
-    options: ^ExportPresetOptions,
+    options: ExportPresetOptions,
 }
 
 // ---------------------------------------------------------------------------

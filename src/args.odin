@@ -2,6 +2,7 @@ package main
 
 import "core:os"
 import "core:flags"
+import "core:strings"
 
 import m "models"
 import l "logger"
@@ -14,6 +15,13 @@ parse_args :: proc(args: ^m.Args) -> bool {
         stderr_stream := os.to_stream(os.stderr)
         flags.write_usage(stderr_stream, m.Args, os.args[0])
         return false
+    }
+
+    platforms_str := u.strip_whitespace(args.platforms)
+    platforms := strings.split(platforms_str, ",", context.temp_allocator)
+    args.platforms_arr = make([]string, len(platforms))
+    for p, i in platforms {
+        args.platforms_arr[i] = p
     }
     return true
 }

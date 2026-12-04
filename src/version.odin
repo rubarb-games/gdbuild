@@ -14,7 +14,7 @@ import u "utils"
 
 parse_version_string :: proc(v: ^m.Version, version_str: string) -> bool {
     version_clean := u.strip_whitespace(version_str)
-    versions, err_parts := strings.split(version_clean, ".")
+    versions, err_parts := strings.split(version_clean, ".", context.temp_allocator)
     
     if err_parts != nil {
         l.info(.CONFIG, "Cannot extract build type or mode from version string: %s", version_clean)
@@ -33,7 +33,7 @@ parse_version_string :: proc(v: ^m.Version, version_str: string) -> bool {
         v.minor = minor
     }
 
-    patch_buildnum, err_pb := strings.split(versions[2], "-")
+    patch_buildnum, err_pb := strings.split(versions[2], "-", context.temp_allocator)
     if err_pb != nil {
         l.warning(.CONFIG, "Could not split patch from buildnum in %q", versions[2])
         return false

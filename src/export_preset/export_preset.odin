@@ -23,7 +23,7 @@ hook :: proc(build_target: ^m.BuildTarget,
     L := u.new_lua_state(&ctx)
     defer lua.close(L)
 
-    ep = build_target.export_preset
+    ep = &build_target.export_preset
     cfg = config
 
     set_defaults(ep, build_target)
