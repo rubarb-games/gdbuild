@@ -13,7 +13,7 @@ function build_config(args)
 	-- Version from previous build is not accessible at this point.
 	-- For any custom versioning, use the update_version callback
 
-	-- version_schema("{major}.{minor}.{build_num}")
+	version_schema("major.build_num")
 
 	-- enable option to turn off version repo. Or just not set a repo.
 	-- that will enable a pipeline to simply use the version string passed
@@ -68,8 +68,11 @@ function build_config(args)
 end
 
 -- also needs args and config(?)
-function update_version(cur_version)
+function update_version(args, version, config)
 
+	print("lua is about to update version")
+	set("major", 17)
+	
 	-- if not args.version then
 	-- 	-- no version provided from arguments. Do something
 	-- 	add_version("build_num", 1)

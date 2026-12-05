@@ -12,6 +12,7 @@ import lua "vendor:lua/5.4"
 import l "logger"
 import m "models"
 import u "utils"
+import v "version"
 
 cfg: ^m.Config
 
@@ -49,6 +50,7 @@ config_hook :: proc(config: ^m.Config, args: ^m.Args) -> bool {
 
 print_config :: proc(cfg: ^m.Config) {
     u.table("| Config",
+        {"version_schema", v.format_schema(&cfg.version_schema)},
         {"version_repo", cfg.version_repo},
         {"folder_project", cfg.folder_project},
         {"folder_project_abs", cfg.folder_project_abs},
@@ -64,6 +66,7 @@ print_config :: proc(cfg: ^m.Config) {
 
 @(private = "file")
 register_api :: proc(L: ^lua.State) {
+    lua.register(L, "version_schema", lua_set_version_schema)
     lua.register(L, "version_repo", lua_set_version_repo)
     lua.register(L, "project_folder", lua_set_folder_project)
     lua.register(L, "godot_version", lua_set_godot_version)
@@ -71,6 +74,24 @@ register_api :: proc(L: ^lua.State) {
     lua.register(L, "project_repo_branch", lua_set_repo_branch)
     lua.register(L, "project_repo_commit", lua_set_repo_commit)
     lua.register(L, "godot_preprocessor", lua_set_preprocessor)
+}
+
+lua_set_version_schema :: proc "c" (L: ^lua.State) -> i32 {
+    context = u.lua_callback_context(L)
+
+    // Can potentially cause trouble, if schema is passed as arg, and then changed
+    // here. How to handle? show a warning?
+
+    if schema_str, ok := u.get_string(L, 1); ok {
+        schema, schema_err := v.tokenize_schema(schema_str)
+        if schema_err != .None {
+            l.warning(.CONFIG, "Cannot understand version schema '%s'. Using default. Error: %v", schema_str, schema_err)
+            return 0
+        }
+        cfg.version_schema = schema
+    }
+
+    return 0
 }
 
 lua_set_version_repo :: proc "c" (L: ^lua.State) -> i32 {

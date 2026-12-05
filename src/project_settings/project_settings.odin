@@ -25,12 +25,13 @@ import lua "vendor:lua/5.4"
 import m "../models"
 import l "../logger"
 import u "../utils"
+import v "../version"
 
 // The document the callbacks change while the script runs. Set by hook.
 settings: ^m.ProjectSettings
 changes: int
 
-hook :: proc(build_target: ^m.BuildTarget, args: ^m.Args, config: ^m.Config, version: ^m.Version) {
+hook :: proc(build_target: ^m.BuildTarget, args: ^m.Args, config: ^m.Config) {
     path, join_err := filepath.join({config.folder_project_abs, "project.godot"})
     if join_err != nil {
         l.error(.PROJECT_SETTINGS, "Cannot create the file path for project.godot. Project settings are not changed.")
@@ -49,34 +50,34 @@ hook :: proc(build_target: ^m.BuildTarget, args: ^m.Args, config: ^m.Config, ver
     changes = 0
     defer settings = nil
 
-    L := lua.L_newstate()
-    lua.L_openlibs(L)
+    ctx := context
+    L := u.new_lua_state(&ctx)
+    defer lua.close(L)
+    
     register_api(L)
 
     script_path := strings.clone_to_cstring(args.script_path)
     defer delete(script_path)
 
     if lua.L_dofile(L, script_path) != 0 {
-        l.error(.PROJECT_SETTINGS, fmt.tprintf("Cannot run %s: %s", args.script_path, lua.tostring(L, -1)))
-        lua.close(L)
+        l.error(.PROJECT_SETTINGS, "Cannot run %s: %s", args.script_path, lua.tostring(L, -1))
         return
     }
 
     // The function is optional: without it, project.godot is left as it is.
     if !u.lua_require_function(L, "project_settings") { // closes L when the function is missing
-        l.info(.PROJECT_SETTINGS, fmt.tprintf("No 'project_settings' function found in %s. Project settings are not changed.", args.script_path))
+        l.info(.PROJECT_SETTINGS, "No 'project_settings' function found in %s. Project settings are not changed.", args.script_path)
         return
     }
-    defer lua.close(L)
 
     u.lua_pass_args(L, args)
-    u.lua_pass_version(L, version)
+    v.lua_pass_version(L, &config.version, &config.version_schema)
     u.lua_pass_config(L, config)
     lua.pushstring(L, strings.clone_to_cstring(build_target.name, context.temp_allocator))
 
     if lua.pcall(L, 4, 0, 0) != 0 {
         // Don't save a half-finished set of changes.
-        l.error(.PROJECT_SETTINGS, fmt.tprintf("Lua error in 'project_settings': %s. Project settings are not changed.", lua.tostring(L, -1)))
+        l.error(.PROJECT_SETTINGS, "Lua error in 'project_settings': %s. Project settings are not changed.", lua.tostring(L, -1))
         return
     }
 

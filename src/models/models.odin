@@ -4,12 +4,13 @@ import "base:runtime"
 import "core:mem/virtual"
 
 Args :: struct {
-    script_path: string `args:"name=script_path,pos=0" usage:"Path to the main script. Defaults to scripts/main.lua"`,
-    live: bool          `args:"name=live"              usage:"A live run will bump the build number, archive the build and deploy to all target platforms."`,
-    version: string     `args:"name=version"           usage:"Specify the version to set. If not specified, the last version will be used."`,
-    verbose: bool       `args:"name=verbose"           usage:"Print all the details"`,
-    build_type: string  `args:"name=build_type"        usage:"Common types: demo, full, dlc"`,
-    build_mode: string  `args:"name=build_mode"        usage:"Common modes: dev, beta, release"`,
+    script_path: string    `args:"name=script_path,pos=0" usage:"Path to the main script. Defaults to scripts/main.lua"`,
+    live: bool             `args:"name=live"              usage:"A live run will bump the build number, archive the build and deploy to all target platforms."`,
+    version_schema: string `args:"name=version_schema"    usage:"Specify the schema for the version string. When version is passed, the schema is required."`,
+    version: string        `args:"name=version"           usage:"Specify the version to set. If not specified, the last version will be used."`,
+    verbose: bool          `args:"name=verbose"           usage:"Print all the details"`,
+    build_type: string     `args:"name=build_type"        usage:"Common types: demo, full, dlc"`,
+    build_mode: string     `args:"name=build_mode"        usage:"Common modes: dev, beta, release"`,
     
     // narrow down to one platform is useful when building locally to save time.
     // Can also be used to publish a patch for one specific target. In that case
@@ -23,10 +24,29 @@ Args :: struct {
     platforms_arr: []string,
 }
 
+VersionElement :: enum { Major, Minor, Patch, Build_Num }
+
+Version :: distinct [VersionElement]int
+
+VersionSchema :: struct {
+    prefix:     string,
+    elements:   [len(VersionElement)]VersionElement,
+    separators: [len(VersionElement)]string, // text after elements[i]; separators[count-1] is the suffix
+    count:      int,
+    used:       bit_set[VersionElement],
+}
+
+@(rodata)
+VERSION_KEYWORDS := [VersionElement]string {
+    .Major     = "major",
+    .Minor     = "minor",
+    .Patch     = "patch",
+    .Build_Num = "build_num",
+}
+
 Build :: struct {
-    args: ^Args,
-    version: ^Version,
-    config: ^Config,
+    args: Args,
+    config: Config,
     targets: []BuildTarget,
 }
 
@@ -43,11 +63,18 @@ DeploymentTarget :: struct {
 }
 
 Config :: struct {
+    version: Version,
+    version_schema: VersionSchema,
     version_repo: string, // rename to version_repo_url. Consider creating a
     // GitRepo struct for holding url, branch and commit hash. Could standardise
     // git workflow for all connected repos
     folder_project: string,
     folder_project_abs: string,
+
+    // This works fine when downloading the stock engine.
+    // If, for instance a specific port, demands a custom build
+    // of the engine, that will most likely be referenced as a file.
+    // Maybe a union is helpful?
     godot_version: string,
 
     // - if no repo_branch is defined, default to "main"
@@ -63,13 +90,6 @@ Config :: struct {
     
     build_type: string,
     build_mode: string,
-}
-
-Version :: struct {
-    major: int,
-    minor: int,
-    patch: int,
-    build_num: int,
 }
 
 ExportFiles :: struct {

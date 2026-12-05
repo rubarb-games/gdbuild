@@ -8,6 +8,7 @@ import "core:mem"
 import u "utils"
 import l "logger"
 import m "models"
+import v "version"
 import "export_preset"
 import "project_settings"
 
@@ -29,51 +30,51 @@ main :: proc() {
 
     fmt.println("== gdbuild ========================================================\n")
 
-    // Default command line arguments
-    args := m.Args {
-        script_path = "./scripts/main.lua",
-        version = "0.0.0-0",
-        verbose = false,
-        live = false
+    // Init build
+    build := m.Build {
+        // Default command line arguments
+        args = {
+            script_path = "./scripts/main.lua",
+            verbose = false,
+            live = false
+        },
+        // Default config
+        config = {
+            version_schema = v.default_version_schema(),
+            repo_branch = "main",
+        }
     }
 
-    // Command line arguments
-    if !parse_args(&args) {
+    // Parse command line args, validate and prepare any values
+    // that should immediately be set
+    if !parse_args(&build) {
         os.exit(1)
     }
 
-    validate_args(&args)
-    print_args(&args)
+    print_args(&build.args)
 
-    if args.verbose {
+    // Alternative: set the log level as a string (trace, debug, info, etc)
+    if build.args.verbose {
         l.set_log_level(.TRACE)
     }
 
     // l.set_dump_location(args.log_dir, args.log_file)
 
-    // Default config
-    cfg := m.Config {
-        repo_branch = "main",
+    build.targets = make([]m.BuildTarget, len(build.args.platforms_arr))
+    
+    for platform, i in build.args.platforms_arr {
+        build.targets[i] = m.BuildTarget {
+            name = strings.clone(platform),
+            export_preset = {},
+        }
     }
-
-    build := m.Build {
-        args = &args,
-        config = &cfg,
-        targets = make([]m.BuildTarget, len(args.platforms_arr)),
-    }
-
-    create_build_targets(args.platforms, &build)
-
-    // Prepare Config
-    cfg.build_type = args.build_type
-    cfg.build_mode = args.build_mode
 
     // Build Config
-    if !config_hook(&cfg, &args) {
+    if !config_hook(&build.config, &build.args) {
         os.exit(1)
     }
 
-    print_config(&cfg)
+    print_config(&build.config)
 
     // post config:
     // * make directories
@@ -92,6 +93,8 @@ main :: proc() {
     //   * bump build num
     // * print config and version info
 
+    v.hook(&build.args, &build.config)
+
     // Could maybe pass a regex string from lua to odin, to instruct odin of how
     // to read the version string. Not everyone follows the same convention.
     // [0-9]+(major).[0-9]+(minor).[0-9]+(buildnum)
@@ -103,12 +106,6 @@ main :: proc() {
     // One machine gets the instructions, prepares the version number, then
     // delegates to other build units.
 
-    version: m.Version
-    // Temporary, accept a full version string from args, break it down to components
-    if args.version != "0.0.0-0" { // is not default value
-        parse_version_string(&version, args.version)
-    }
-    print_version(&version)
 
     // checkout from git
 
@@ -125,13 +122,15 @@ main :: proc() {
         defer free_all(context.temp_allocator)
         
         l.info(.CONFIG, "Current build target: %v", build_target.name)
+        // Pass the individual componented of build, so that each hook cannot
+        // get any other build targets.
 
         // Project Settings
-        project_settings.hook(&build_target, &args, &cfg, &version)
+        project_settings.hook(&build_target, &build.args, &build.config)
 
         // Export Preset
         // overwrites the preset
-        if !export_preset.hook(&build_target, &args, &cfg, &version) {
+        if !export_preset.hook(&build_target, &build.args, &build.config) {
             l.error(.EXPORT_PRESET, "Could not execute hook for export presets. Abort the build for %s amd continue to the next.", build_target.name)
             continue
         }
@@ -163,11 +162,8 @@ main :: proc() {
     }
 }
 
-create_build_targets :: proc(platforms_args: string, build:^m.Build) {
-    platforms_str := u.strip_whitespace(platforms_args)
-    platforms := strings.split(platforms_str, ",", context.temp_allocator)
-
-    for platform, i in platforms {
+create_build_targets :: proc(build: ^m.Build) {
+    for platform, i in build.args.platforms_arr {
         build.targets[i] = m.BuildTarget {
             name = strings.clone(platform),
             export_preset = {},

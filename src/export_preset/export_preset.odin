@@ -10,14 +10,14 @@ import lua "vendor:lua/5.4"
 import m "../models"
 import l "../logger"
 import u "../utils"
+import v "../version"
 
 ep: ^m.ExportPreset
 cfg: ^m.Config
 
 hook :: proc(build_target: ^m.BuildTarget, 
              args: ^m.Args, 
-             config: ^m.Config, 
-             version: ^m.Version) -> bool {
+             config: ^m.Config) -> bool {
     
     ctx := context
     L := u.new_lua_state(&ctx)
@@ -38,7 +38,7 @@ hook :: proc(build_target: ^m.BuildTarget,
     }
 
     u.lua_pass_args(L, args)
-    u.lua_pass_version(L, version)
+    v.lua_pass_version(L, &config.version, &config.version_schema)
     u.lua_pass_config(L, config)
     lua.pushlstring(L, cstring(raw_data(build_target.name)), len(build_target.name))
 

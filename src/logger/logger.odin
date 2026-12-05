@@ -22,6 +22,7 @@ LogCategory :: enum {
     BUILD_TARGET,
     EXPORT_PRESET,
     PROJECT_SETTINGS,
+    VERSION,
     ASSETS,
     ARCHIVE,
     PLATFORM,
