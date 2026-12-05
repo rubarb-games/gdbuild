@@ -22,6 +22,7 @@ VersionParseError :: enum {
 ver: ^m.Version
 ver_schema: ^m.VersionSchema
 
+// should return (ok: bool, changed: bool)
 hook :: proc(args: ^m.Args, config: ^m.Config) {
     ctx := context
     L := u.new_lua_state(&ctx)
@@ -46,6 +47,7 @@ hook :: proc(args: ^m.Args, config: ^m.Config) {
     register_api(L)
 
     // make copy of version
+    //prev := version^ // creates a copy
 
     u.lua_pass_args(L, args)
     lua_pass_version(L, ver, ver_schema)
@@ -58,6 +60,7 @@ hook :: proc(args: ^m.Args, config: ^m.Config) {
     }
 
     // check for changes
+    //changed := prev != version^
     // compare versions
     // etc
 }
