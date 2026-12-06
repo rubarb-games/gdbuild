@@ -13,6 +13,46 @@ function build_config(args)
 	-- Version from previous build is not accessible at this point.
 	-- For any custom versioning, use the update_version callback
 
+	-- Always update version through repo
+	-- 1. change version file, push
+	-- 2. start pipeline
+	-- 3. pulls version, bumps build_num
+
+	-- Through a wrapper script
+	--   Makes it possible to manually bump major, minor and patches
+	-- 
+	-- 1. get version without build_num from args
+	-- 2. pull repo
+	-- 3. if no args passed
+		-- bump build_num
+	-- 4. if args passed
+		-- if passed version is equal or less than pulled
+			-- abort
+		-- bump build_num
+	-- 5. pass version string to pipeline, build all targets
+	-- 6. push version and build_num to version repo
+
+	-- 
+
+	-- case 1: version is passed as arg
+	-- Use to force a specific version
+	-- REQ:
+		-- version and schema passed as args
+	-- OUTCOME:
+		-- version_schema() in build_config() is ignored
+		-- update_version() is not called
+
+	-- case 2: version is pulled from repo
+	-- Use when only build num should be updated
+	-- REQ:
+		-- set repo with version_repo()
+		-- version repo is correctly setup
+	-- OUTCOME:
+		-- version is pulled after build_config()
+		-- version is passed to update_version()
+
+	-- This might be unnecessary. The schema can either be passed via args,
+	-- or pulled as part of version repo
 	version_schema("major.build_num")
 
 	-- enable option to turn off version repo. Or just not set a repo.

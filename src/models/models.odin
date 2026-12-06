@@ -22,6 +22,12 @@ Args :: struct {
     platforms: string   `args:"name=platforms"         usage:"Comma separated list of platforms to build to."`,
 
     platforms_arr: []string,
+
+    // Add arg for creating a version repo
+    // create_version_repo
+    // It creates a folder, initializes a git repo, adds correctly formatted files
+    // It's up to the developer to set the remote url
+    // This arg should have priority over all others. If this is present, all others are ignored.
 }
 
 VersionElement :: enum { Major, Minor, Patch, Build_Num }
